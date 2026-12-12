@@ -6,7 +6,7 @@ const missionBoard = read('src/game/mission-board.js');
 const game = read('src/game/index.js');
 const phone = read('src/phone/link.js');
 const packageJson = JSON.parse(read('package.json'));
-const workflow = read('.github/workflows/verify.yml');
+const workflow = read('.github/workflows/deploy-pages.yml');
 
 const soloIds = [
   'courier', 'taxi', 'sprint', 'broadway-rally', 'pedestrian-dash',
