@@ -8,6 +8,7 @@ import { held, hit, keysOf, promptCap } from './bindings.js';
 import { makeCamCollide, CAM_R } from './camcol.js';
 import { makeChaseCam } from './chasecam.js';
 import { VCAM } from './vertical_cam.js';
+import { getSelectedCharacter } from './character-roster.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 // on-foot paces, m/s (the walk used to be 3.7, which read as a shuffling half-run)
@@ -15,9 +16,12 @@ export const PACE = { walk: 1.5, jog: 3.4, sprint: 6.4, aim: 1.3 };
 
 export function makePlayer(G, world) {
   const sp = G.level.spawn.player;
-  const char = G.characters.spawn('player', { x: sp.x, z: sp.z, heading: sp.heading });
+  const selectedCharacter = getSelectedCharacter();
+  const char = G.characters.spawn(selectedCharacter.model, { x: sp.x, z: sp.z, heading: sp.heading, variant: selectedCharacter.variant });
+  char.characterId = selectedCharacter.id;
+  if (selectedCharacter.id === 'online') char.setJacket?.(true);
   const p = {
-    kind: 'player', char, pos: char.pos, yaw: sp.heading, pitch: sp.pitch ?? -0.1, health: 100, alive: true,
+    kind: 'player', char, characterId: selectedCharacter.id, pos: char.pos, yaw: sp.heading, pitch: sp.pitch ?? -0.1, health: 100, alive: true,
     mode: 'foot', vehicle: null, aiming: false, lastShot: -9, shotsFired: 0, camSide: 0.55, camUp: 1.72,
     speed: 0, fp: G.params.fp === '1', camDist: 4, enabled: false, stepAcc: 0, orbit: 0, orbitIdle: 9, moveHeading: sp.heading,
     damage(amount, from) {
