@@ -12,7 +12,8 @@
 // When `sun.dir` is absent the elevation is measured from the sky image itself, so the sun disc
 // in the sky and the shadows on the ground always agree.
 
-const HDR = (id) => `/assets/core/${id}/${id}_2k.hdr`;
+const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
+const HDR = (id) => BASE + 'assets/core/' + id + '/' + id + '_2k.hdr';
 
 // Three hours: midday, sunset and night. 'dusk' left the cycle in wave 2 (it could not be told
 // from night); it survives as an ALIAS so old links and tools keep running: ?tod=dusk is night in the rain
@@ -63,7 +64,7 @@ export const TOD = {
     // above, soft blue overhead). The sun sits on the skyline straight down the cross streets, so only upper floors
     // and what faces it catch a soft pink-orange light; the streets are in cool purple shade, the screens,
     // signs and lamps are on. Light haze only, exposure held so nothing blows out.
-    sky: { hdr: '/assets/fx/qwantani_dusk_2_puresky/qwantani_dusk_2_puresky_2k.hdr', gain: 0.82, sat: 1.9, contrast: 1.25, env: 1.45, horizon: 1.3, envCity: 1.4, envCityWarm: 0.6, envGround: 0.85, envFloor: 0.2, sunClamp: 5, glow: 1.0 },
+    sky: { hdr: BASE + 'assets/fx/qwantani_dusk_2_puresky/qwantani_dusk_2_puresky_2k.hdr', gain: 0.82, sat: 1.9, contrast: 1.25, env: 1.45, horizon: 1.3, envCity: 1.4, envCityWarm: 0.6, envGround: 0.85, envFloor: 0.2, sunClamp: 5, glow: 1.0 },
     // the sun low at the end of 7th Ave (the avenue runs north-south; the player starts walking south), so the
     // canyon ends in the glow, tower tops and south faces catch it, and cross streets cast long shadows
     sun: { azimuth: Math.PI / 2 + 0.05, minElevation: 0.07, maxElevation: 0.1, color: 0xff8458, intensity: 28 },
@@ -124,7 +125,7 @@ export const TOD = {
 // Downtown: its night is the delivered dusk picture (sun just set, sky glow in the west, everything wet), so the
 // level's default look is unchanged; only the name moved.
 const DUSK_AS_NIGHT = { sky: TOD.dusk.sky, sun: TOD.dusk.sun, fog: TOD.dusk.fog, post: TOD.dusk.post, wetness: TOD.dusk.wetness, glassSky: TOD.dusk.glassSky, lights: TOD.dusk.lights, glow: TOD.dusk.glow, mist: TOD.dusk.mist };
-const SKY_WORLD = (id) => '/assets/world/' + id + '/' + id + '_2k.hdr';
+const SKY_WORLD = (id) => BASE + 'assets/world/' + id + '/' + id + '_2k.hdr';
 export const TOD_LEVEL = {
   downtown: {
     night: { ...DUSK_AS_NIGHT },
@@ -173,7 +174,7 @@ export function todFor(levelId, overcastDay = false) {
   if (overcastDay) {
     const day = out.midday;
     out.midday = { ...day,
-      sky: { ...day.sky, hdr: '/assets/world/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr',
+      sky: { ...day.sky, hdr: BASE + 'assets/world/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr',
         gain: 1.45, sat: .76, env: 2.4, envFloor: .65, envCityWarm: .22 },
       sun: { dir: [-.16,.42,.89], color:0xffeedb, intensity:7.4 },
       post: { ...day.post, exposure:1.1, sat:1.04, contrast:1.05, vignette:.12, rays:0 },
