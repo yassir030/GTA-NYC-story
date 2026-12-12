@@ -5,8 +5,11 @@ const CONTRACTS = [
   { id: 'courier', title: 'Midnight Courier', mode: 'solo', category: 'DELIVERY', description: 'Deliver the package across Times Square before the timer runs out.', objective: 'Reach the amber delivery marker.', seconds: 150, reward: 500, requireCar: false },
   { id: 'taxi', title: 'VIP Pickup', mode: 'solo', category: 'DRIVING', description: 'Get behind the wheel and reach the VIP pickup point.', objective: 'Get in a vehicle and reach the pickup point.', seconds: 180, reward: 750, requireCar: true },
   { id: 'sprint', title: 'City Sprint', mode: 'solo', category: 'TIME TRIAL', description: 'Race through the city and reach the finish marker.', objective: 'Reach the finish marker before time runs out.', seconds: 100, reward: 1000, requireCar: false },
+  { id: 'broadway-rally', title: 'Broadway Rally', mode: 'solo', category: 'CHECKPOINT RACE', description: 'Take a car through a four-stop route across the city.', objective: 'Drive through every route checkpoint.', seconds: 210, reward: 1800, requireCar: true, checkpoints: 4 },
+  { id: 'pedestrian-dash', title: 'Pedestrian Dash', mode: 'solo', category: 'ON FOOT · CHECKPOINTS', description: 'Run a three-stop route on foot. Vehicles do not count.', objective: 'Reach every checkpoint on foot.', seconds: 165, reward: 1100, requireCar: false, checkpoints: 3 },
   { id: 'convoy', title: 'Convoy Run', mode: 'coop', category: 'CO-OP · 2–8 PLAYERS', description: 'Team up with your room and make it to the convoy rendezvous.', objective: 'Reach the shared convoy rendezvous.', seconds: 210, reward: 1200, requireCar: true },
   { id: 'team-delivery', title: 'Double Delivery', mode: 'coop', category: 'CO-OP · 2–8 PLAYERS', description: 'Coordinate with your crew and reach the shared drop-off point.', objective: 'Reach the shared drop-off point.', seconds: 180, reward: 1500, requireCar: false },
+  { id: 'crew-relay', title: 'Crew Relay', mode: 'coop', category: 'CO-OP · CHECKPOINT RACE', description: 'Move together through a three-stop city route. The whole crew must reach each marker.', objective: 'Get the whole crew to every checkpoint.', seconds: 260, reward: 2200, requireCar: false, checkpoints: 3 },
 ];
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -112,27 +115,55 @@ export function makeMissionBoard(G, world) {
       activeEl.classList.add('on');
       activeEl.replaceChildren();
       const title = document.createElement('strong'); title.textContent = active.contract.title + ' · ' + (active.contract.mode === 'coop' ? 'CO-OP' : 'SOLO');
-      const detail = document.createElement('p'); detail.textContent = active.contract.objective + '  ' + Math.ceil(active.remaining) + 's left' + (active.contract.mode === 'coop' ? ' · ' + (active.teamProgress || 0) + '/' + (active.teamSize || 1) + ' players at marker' : '');
+      const checkpointLabel = active.route.length > 1 ? ' · Checkpoint ' + (active.checkpoint + 1) + '/' + active.route.length : '';
+      const detail = document.createElement('p'); detail.textContent = active.contract.objective + checkpointLabel + ' · ' + Math.ceil(active.remaining) + 's left' + (active.contract.mode === 'coop' ? ' · ' + (active.teamProgress || 0) + '/' + (active.teamSize || 1) + ' players at marker' : '');
       const progress = document.createElement('div'); progress.className = 'progress';
-      const fill = document.createElement('i'); fill.style.width = (active.contract.mode === 'coop' ? 100 * (active.teamProgress || 0) / Math.max(1, active.teamSize || 1) : 100 * (1 - active.remaining / active.contract.seconds)) + '%'; progress.append(fill);
+      const fill = document.createElement('i');
+      const routeProgress = active.route.length > 1 ? 100 * active.checkpoint / active.route.length : 100 * (1 - active.remaining / active.contract.seconds);
+      fill.style.width = (active.contract.mode === 'coop' && active.route.length === 1 ? 100 * (active.teamProgress || 0) / Math.max(1, active.teamSize || 1) : routeProgress) + '%'; progress.append(fill);
       activeEl.append(title, detail, progress);
     } else activeEl.classList.remove('on');
   }
-  function start(id, target, announce) {
+  function start(id, target, announce, sharedRoute) {
     const contract = CONTRACTS.find((m) => m.id === id);
     if (!contract) return false;
     if (contract.mode === 'coop' && !world.multiplayer?.connected) return false;
     const validTarget = target && Number.isFinite(Number(target.x)) && Number.isFinite(Number(target.z));
-    const point = validTarget ? { x: Number(target.x), z: Number(target.z) } : makeTarget(world.player.pos, id);
+    const point = validTarget ? { x: Number(target.x), z: Number(target.z) } : null;
     const bounds = G.level.playable || G.level.bounds;
-    active = { contract, target: { x: clamp(point.x, bounds.minX, bounds.maxX), z: clamp(point.z, bounds.minZ, bounds.maxZ) }, remaining: contract.seconds, teamProgress: 0, teamSize: 1 };
+    const clampPoint = (p) => ({ x: clamp(Number(p.x), bounds.minX, bounds.maxX), z: clamp(Number(p.z), bounds.minZ, bounds.maxZ) });
+    const checkpointCount = Math.max(1, Math.min(6, Number(contract.checkpoints) || 1));
+    const supplied = Array.isArray(sharedRoute)
+      ? sharedRoute.filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.z))).slice(0, checkpointCount).map(clampPoint)
+      : [];
+    const route = supplied.length === checkpointCount ? supplied : (() => {
+      const points = [];
+      let from = point || world.player.pos;
+      for (let i = 0; i < checkpointCount; i++) {
+        const next = i === 0 && point ? point : makeTarget(from, id + '-' + i);
+        points.push(clampPoint(next));
+        from = next;
+      }
+      return points;
+    })();
+    active = { contract, route, checkpoint: 0, target: route[0], remaining: contract.seconds, teamProgress: 0, teamSize: 1 };
     completed.delete(id);
-    world.hud.objective(contract.objective);
+    const objective = route.length > 1 ? 'Checkpoint 1/' + route.length + ': ' + contract.objective : contract.objective;
+    world.hud.objective(objective);
     world.hud.toast(contract.title + ' started');
-    if (announce && contract.mode === 'coop') world.multiplayer?.sendMissionEvent?.({ action: 'start', id, target: active.target });
+    if (announce && contract.mode === 'coop') world.multiplayer?.sendMissionEvent?.({ action: 'start', id, target: active.target, route: active.route });
     G.events.emit('mission', { phase: 'contract-start', id, mode: contract.mode });
     render();
     close();
+    return true;
+  }
+  function advanceCheckpoint() {
+    if (!active || active.checkpoint >= active.route.length - 1) return false;
+    active.checkpoint++;
+    active.target = active.route[active.checkpoint];
+    active.teamProgress = 0;
+    world.hud.objective('Checkpoint ' + (active.checkpoint + 1) + '/' + active.route.length + ': ' + active.contract.objective);
+    world.hud.toast('Checkpoint ' + (active.checkpoint + 1) + '/' + active.route.length);
     return true;
   }
   function finish(success, announce) {
@@ -154,7 +185,7 @@ export function makeMissionBoard(G, world) {
     if (!message || typeof message !== 'object') return;
     if (message.action === 'start') {
       const id = String(message.id || '');
-      if (!active && CONTRACTS.some((contract) => contract.id === id && contract.mode === 'coop')) start(id, message.target, false);
+      if (!active && CONTRACTS.some((contract) => contract.id === id && contract.mode === 'coop')) start(id, message.target, false, message.route);
     } else if (message.action === 'complete' || message.action === 'failed') {
       const contract = CONTRACTS.find((m) => m.id === message.id);
       if (contract) world.hud.toast(message.action === 'complete' ? 'A teammate completed ' + contract.title : 'A teammate did not finish ' + contract.title);
@@ -173,10 +204,16 @@ export function makeMissionBoard(G, world) {
         const players = world.multiplayer?.getPlayerStates?.() || [{ x: world.player.pos.x, z: world.player.pos.z, mode: world.player.mode }];
         active.teamSize = players.length;
         active.teamProgress = players.filter((player) => distance(player, active.target) < 13 && (!active.contract.requireCar || player.mode === 'car')).length;
-        if (active.teamProgress === active.teamSize && active.teamSize > 1) { finish(true, true); return; }
+        if (active.teamProgress === active.teamSize && active.teamSize > 1) {
+          if (!advanceCheckpoint()) finish(true, true);
+          return;
+        }
       } else {
         const d = distance(world.player.pos, active.target);
-        if (d < 13 && (!active.contract.requireCar || world.player.mode === 'car')) { finish(true, true); return; }
+        if (d < 13 && (!active.contract.requireCar || world.player.mode === 'car')) {
+          if (!advanceCheckpoint()) finish(true, true);
+          return;
+        }
       }
       if (active.remaining <= 0) { finish(false, true); return; }
       if (G.time.frame % 20 === 0) render();
