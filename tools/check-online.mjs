@@ -29,6 +29,8 @@ assert.match(multiplayerSource, /room-closed/);
 assert.match(multiplayerSource, /mission-event/);
 assert.match(multiplayerSource, /sendMissionEvent/);
 assert.match(multiplayerSource, /get connected\(\)/);
+assert.match(multiplayerSource, /getPlayerStates\(\)/);
+assert.match(missionBoardSource, /active\.teamProgress === active\.teamSize/);
 assert.match(gameSource, /makeMissionBoard\(G, world\)/);
 assert.match(gameSource, /world\.missions\.update\(dt\)/);
 for (const id of ['courier', 'taxi', 'sprint', 'convoy', 'team-delivery']) assert.ok(missionBoardSource.includes("id: '" + id + "'"), 'Missing mission: ' + id);
