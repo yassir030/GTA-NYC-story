@@ -697,6 +697,10 @@ export function makeMultiplayer(G, world) {
     open: openPanel,
     get playerCount() { return Math.min(MAX_PLAYERS, remotePlayers.size + 1); },
     get connected() { return !!peer && connections.size > 0; },
+    getPlayerStates() {
+      const local = world.player;
+      return [{ x: local.pos.x, z: local.pos.z, mode: local.mode }, ...[...remotePlayers.values()].filter((remote) => remote.target && performance.now() - remote.lastSeen <= 20000).map((remote) => ({ x: remote.target.x, z: remote.target.z, mode: remote.target.mode }))];
+    },
     sendMissionEvent(payload) {
       if (!peer || !payload || typeof payload !== 'object') return false;
       const message = { type: 'mission-event', payload };
