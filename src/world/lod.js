@@ -110,9 +110,14 @@ export function makeLod(G) {
   const cp = new THREE.Vector3();
   // Once, before the first frame: draw every cell's detail into a 1-pixel target, so its buffers are on the GPU and its
   // shaders compiled before the player first comes near it (otherwise the first sight of a street is a long frame).
-  let warmed = false;
+  // Mobile browsers have a tight GPU-memory budget. Rendering every distant cell into a 1px
+  // target forces all of their geometry and shaders onto the GPU at once, defeating the point
+  // of cell LOD and often causing iOS WebGL to lose its context. On phones, let WebGL upload
+  // only the cells that are actually visible; desktop keeps the original shader warm-up.
+  let warmed = !!G.isMobile;
   function prewarm() {
     warmed = true;
+    if (G.isMobile) return;
     const R = G.renderer; if (!R) return;
     const rt = new THREE.WebGLRenderTarget(1, 1), objs = [], prevRT = R.getRenderTarget();
     for (const c of cells) for (const e of c.objs) { objs.push([e.obj, e.obj.visible, e.obj.frustumCulled]); e.obj.visible = true; e.obj.frustumCulled = false; }
