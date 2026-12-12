@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test:online": "node tools/check-online.mjs",
+    "test:offline": "node tools/check-offline.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
