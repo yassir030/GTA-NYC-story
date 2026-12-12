@@ -112,9 +112,9 @@ export function makeMissionBoard(G, world) {
       activeEl.classList.add('on');
       activeEl.replaceChildren();
       const title = document.createElement('strong'); title.textContent = active.contract.title + ' · ' + (active.contract.mode === 'coop' ? 'CO-OP' : 'SOLO');
-      const detail = document.createElement('p'); detail.textContent = active.contract.objective + '  ' + Math.ceil(active.remaining) + 's left';
+      const detail = document.createElement('p'); detail.textContent = active.contract.objective + '  ' + Math.ceil(active.remaining) + 's left' + (active.contract.mode === 'coop' ? ' · ' + (active.teamProgress || 0) + '/' + (active.teamSize || 1) + ' players at marker' : '');
       const progress = document.createElement('div'); progress.className = 'progress';
-      const fill = document.createElement('i'); fill.style.width = (100 * (1 - active.remaining / active.contract.seconds)) + '%'; progress.append(fill);
+      const fill = document.createElement('i'); fill.style.width = (active.contract.mode === 'coop' ? 100 * (active.teamProgress || 0) / Math.max(1, active.teamSize || 1) : 100 * (1 - active.remaining / active.contract.seconds)) + '%'; progress.append(fill);
       activeEl.append(title, detail, progress);
     } else activeEl.classList.remove('on');
   }
@@ -125,7 +125,7 @@ export function makeMissionBoard(G, world) {
     const validTarget = target && Number.isFinite(Number(target.x)) && Number.isFinite(Number(target.z));
     const point = validTarget ? { x: Number(target.x), z: Number(target.z) } : makeTarget(world.player.pos, id);
     const bounds = G.level.playable || G.level.bounds;
-    active = { contract, target: { x: clamp(point.x, bounds.minX, bounds.maxX), z: clamp(point.z, bounds.minZ, bounds.maxZ) }, remaining: contract.seconds };
+    active = { contract, target: { x: clamp(point.x, bounds.minX, bounds.maxX), z: clamp(point.z, bounds.minZ, bounds.maxZ) }, remaining: contract.seconds, teamProgress: 0, teamSize: 1 };
     completed.delete(id);
     world.hud.objective(contract.objective);
     world.hud.toast(contract.title + ' started');
@@ -169,8 +169,15 @@ export function makeMissionBoard(G, world) {
     update(dt) {
       if (!active) return;
       active.remaining -= dt;
-      const d = distance(world.player.pos, active.target);
-      if (d < 13 && (!active.contract.requireCar || world.player.mode === 'car')) { finish(true, true); return; }
+      if (active.contract.mode === 'coop') {
+        const players = world.multiplayer?.getPlayerStates?.() || [{ x: world.player.pos.x, z: world.player.pos.z, mode: world.player.mode }];
+        active.teamSize = players.length;
+        active.teamProgress = players.filter((player) => distance(player, active.target) < 13 && (!active.contract.requireCar || player.mode === 'car')).length;
+        if (active.teamProgress === active.teamSize && active.teamSize > 1) { finish(true, true); return; }
+      } else {
+        const d = distance(world.player.pos, active.target);
+        if (d < 13 && (!active.contract.requireCar || world.player.mode === 'car')) { finish(true, true); return; }
+      }
       if (active.remaining <= 0) { finish(false, true); return; }
       if (G.time.frame % 20 === 0) render();
     },
