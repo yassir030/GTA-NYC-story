@@ -123,7 +123,8 @@ export function makeMissionBoard(G, world) {
     if (!contract) return false;
     if (contract.mode === 'coop' && !world.multiplayer?.connected) return false;
     const point = target || makeTarget(world.player.pos, id);
-    active = { contract, target: { x: clamp(point.x, G.level.playable.minX, G.level.playable.maxX), z: clamp(point.z, G.level.playable.minZ, G.level.playable.maxZ) }, remaining: contract.seconds };
+    const bounds = G.level.playable || G.level.bounds;
+    active = { contract, target: { x: clamp(point.x, bounds.minX, bounds.maxX), z: clamp(point.z, bounds.minZ, bounds.maxZ) }, remaining: contract.seconds };
     completed.delete(id);
     world.hud.objective(contract.objective);
     world.hud.toast(contract.title + ' started');
