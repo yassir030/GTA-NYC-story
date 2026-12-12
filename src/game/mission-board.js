@@ -122,7 +122,8 @@ export function makeMissionBoard(G, world) {
     const contract = CONTRACTS.find((m) => m.id === id);
     if (!contract) return false;
     if (contract.mode === 'coop' && !world.multiplayer?.connected) return false;
-    const point = target || makeTarget(world.player.pos, id);
+    const validTarget = target && Number.isFinite(Number(target.x)) && Number.isFinite(Number(target.z));
+    const point = validTarget ? { x: Number(target.x), z: Number(target.z) } : makeTarget(world.player.pos, id);
     const bounds = G.level.playable || G.level.bounds;
     active = { contract, target: { x: clamp(point.x, bounds.minX, bounds.maxX), z: clamp(point.z, bounds.minZ, bounds.maxZ) }, remaining: contract.seconds };
     completed.delete(id);
@@ -152,7 +153,8 @@ export function makeMissionBoard(G, world) {
   function receive(message) {
     if (!message || typeof message !== 'object') return;
     if (message.action === 'start') {
-      if (!active) start(String(message.id || ''), message.target, false);
+      const id = String(message.id || '');
+      if (!active && CONTRACTS.some((contract) => contract.id === id && contract.mode === 'coop')) start(id, message.target, false);
     } else if (message.action === 'complete' || message.action === 'failed') {
       const contract = CONTRACTS.find((m) => m.id === message.id);
       if (contract) world.hud.toast(message.action === 'complete' ? 'A teammate completed ' + contract.title : 'A teammate did not finish ' + contract.title);
