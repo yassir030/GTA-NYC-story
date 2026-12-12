@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { brightestUV } from './assets.js';
 
-const HDR_URL = '/assets/core/belfast_sunset_puresky/belfast_sunset_puresky_2k.hdr';
+const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
+const HDR_URL = BASE + 'assets/core/belfast_sunset_puresky/belfast_sunset_puresky_2k.hdr';
 
 export async function createSky(G, url = HDR_URL) {
   const loaded = new Map();
