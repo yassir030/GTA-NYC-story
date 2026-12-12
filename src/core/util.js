@@ -50,7 +50,7 @@ const TIERS = {
   high: { name: 'high', scale: 1, shadow: 4096, cascades: 3, ao: true, planar: 0.75, bloom: true, volumetric: true, msaa: 4 },
   ultra: { name: 'ultra', scale: 1, shadow: 4096, cascades: 4, ao: true, planar: 1, bloom: true, volumetric: true, msaa: 4 },
 };
-TIERS.test = { ...TIERS.ultra, name: 'test' };
+TIERS.mobile = { name: 'low', scale: 0.55, shadow: 1024, cascades: 1, ao: false, planar: 0, bloom: false, volumetric: false, msaa: 0 };\nTIERS.test = { ...TIERS.ultra, name: 'test' };
 export function pickQuality(name) { return { ...(TIERS[name] || TIERS.high) }; }
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
