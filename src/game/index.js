@@ -11,7 +11,6 @@ import { makePeds } from './peds.js';
 import { makeTraffic } from './traffic.js';
 import { makeMission } from './mission.js';
 import { makePause } from './pause.js';
-import { makeMultiplayer } from './multiplayer.js';
 import { makeMissionBoard } from './mission-board.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
@@ -68,7 +67,6 @@ export async function create(G) {
   world.peds = makePeds(G, world);
   world.pause = makePause(G, world);
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
-  world.multiplayer = makeMultiplayer(G, world);
   world.missions = makeMissionBoard(G, world);
   const { player, wanted, mission, police, peds, hud } = world;
 
@@ -162,7 +160,6 @@ export async function create(G) {
         hud.radar(player.pos.x, player.pos.z, _mapYaw, blips);
       }
       hud.update(dt);
-      world.multiplayer.update(dt);
       world.missions.update(dt);
     },
     // What the automated playthrough reads. Positions come straight from the scene objects.
