@@ -63,6 +63,6 @@ This is a fan project. It is not affiliated with or endorsed by Rockstar Games o
 
 ### GitHub Pages
 
-Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** if it is not already enabled. The workflow below requests Pages enablement and deploys each push to main.
+Before the first deployment, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. This one-time repository setting must be enabled manually; the Actions token used by this workflow cannot create the Pages site. After enabling it, run the workflow from the **Actions** tab or push another commit to main.
 
 Expected site URL: https://yassir030.github.io/GTA-Times-Square-mobile/
