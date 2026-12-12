@@ -1,77 +1,90 @@
 # GTA Times Square
 
-An open-world driving game set in Times Square, New York, built with [three.js](https://threejs.org/) and designed primarily for laptop and desktop PC browsers.
+A locally run, offline-first open-world 3D driving game set in Times Square, New York. It is designed for laptop and desktop browsers and is played solo.
 
 ![Driving down 42nd Street](screenshots/driving.jpg)
 ![Times Square at night](screenshots/times-square-night.jpg)
 ![42nd Street at sunset](screenshots/42nd-street-sunset.jpg)
 
-## Run it
+## Run locally
 
-You need [Node.js](https://nodejs.org/) 22.12 or later and [pnpm](https://pnpm.io/).
+**Requirements:** Node.js 22.12 or later and pnpm.
+
+1. Download this repository as a ZIP and extract it, or clone it with Git.
+2. Open a terminal in the extracted project folder.
+3. Run:
 
 ```bash
-git clone https://github.com/pattssun/GTA-Times-Square.git
-cd GTA-Times-Square
 pnpm install
 pnpm dev
 ```
 
-Open the address that `pnpm dev` prints, usually http://localhost:5173, and click **Enter Times Square**. The first load takes a few seconds.
+4. Open the local address printed by Vite, usually http://localhost:5173.
+
+The first `pnpm install` needs an internet connection to download the project dependencies. After that, the game itself runs from your computer: no hosted website, game account, online room or remote game server is required. Keep the project folder and its `node_modules` folder together.
+
+### Windows quick start
+
+Double-click `start-local.bat`. It installs dependencies only if they are missing, then starts the local game server.
 
 ## Controls
 
 | Key | On foot | In a car |
 |---|---|---|
-| W A S D | Walk | Accelerate, brake and reverse, steer |
-| Shift | Sprint (hold) | |
+| W A S D | Walk | Accelerate, brake and steer |
+| Shift | Sprint | |
 | Space | Jump | Handbrake |
-| F | Get in a car | Get out |
+| F | Get in / out | |
 | Mouse | Look, left click to fire, right click to aim | Look around |
 | R | Reload | |
 | Q (hold) | Weapon wheel | |
-| 1–8 | Fists, knife, pistol, rocket launcher, shotgun, rifle, sniper, grenades | |
-| V | First or third person | |
-| T / Y | Next time of day / rain on or off | |
-| Esc | Pause menu, with the map, settings and full controls list | |
+| 1–8 | Select equipment | |
+| V | First / third person | |
+| T / Y | Time of day / rain | |
+| Esc | Pause, map, settings and controls | |
 
-## Play with your phone
+A standard USB/Bluetooth gamepad can also connect directly to your computer. Connect it before opening the game; supported browsers read it through the Gamepad API.
 
-You can use your phone as the controller: tilt it to steer.
+## Use your phone as a local controller
 
-1. Connect your phone to the same Wi-Fi network as your computer.
-2. In the game, press **K** to show a QR code.
-3. Scan the code with your phone's camera.
-4. Your phone warns that the connection is not private, because the game makes its own certificate. Accept the warning to continue.
+The phone controller is optional. It connects directly to the local development server over your home Wi-Fi; it does not use an online game service.
+
+1. Start the game with `pnpm dev`.
+2. Make sure your phone and computer are on the same Wi-Fi network.
+3. In the game, press **K** or choose **Phone controller** in the pause menu.
+4. Scan the QR code with your phone and open the local controller page.
+
+The first time, your phone may show a certificate warning because the local controller uses a self-signed HTTPS certificate. The tilt controls need this secure local page. Keep the terminal running while you use the phone controller.
+
+## Solo missions
+
+Open **MISSIONS** in the game. There are 12 solo contracts:
+
+- Midnight Courier
+- VIP Pickup
+- City Sprint
+- Broadway Rally
+- Pedestrian Dash
+- Uptown Express
+- Subway Dash
+- Skyline Tour
+- Cross-Town Courier
+- Park Loop
+- Night Shift
+- Times Square Grand Tour
+
+Follow the amber marker and radar. Longer routes have multiple checkpoints. Some missions require a car; others must be completed on foot. Complete the route before the countdown expires to earn session-only cash. Progress and rewards reset when you close or reload the game.
+
+## Offline notes
+
+- Gameplay, the city, missions, graphics and audio are served from local project files.
+- There is no online multiplayer, PeerJS connection, hosted game website, account or cloud save.
+- GitHub Actions only runs the build and offline checks. It does not publish or host the game.
+- The optional phone controller uses your local Wi-Fi only.
+- Browser support and locally installed dependencies are required; the browser is not expected to fetch game code from the internet.
 
 ## Credits and licence
 
 The code is released under the [MIT licence](LICENSE). The MIT licence does not cover the assets. Each asset keeps its own licence, listed in [CREDITS.md](CREDITS.md). The title artwork and Port Authority textures are not licensed for reuse.
 
-Some code comments mention build tools and asset sources that are not part of this repository.
-
 This is a fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is their trademark.
-
-## Online multiplayer
-
-- Open the **ONLINE** panel in the game and choose Michael, Franklin, Trevor, Jason, Lucia or the original Online Avatar.
-- Enter a player name, then choose **Host room** and share the room code. Friends enter the same code and choose **Join room**.
-- A session supports up to eight players. Player positions, movement and driven vehicles are synchronised, with a player list and floating name labels.
-- GitHub Actions builds and publishes the game to GitHub Pages. WebRTC connects players directly; PeerJS Cloud is used for room signalling.
-- Sessions are temporary and peer-to-peer. There are no accounts, persistent world saves, voice chat or authoritative dedicated game server. A network that blocks WebRTC may prevent a connection.
-- The GTA character names are selection presets mapped onto this repository's own stylised character assets. They are not Rockstar character models or exact likenesses.
-
-### GitHub Pages
-
-Before the first deployment, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. This one-time repository setting must be enabled manually; the Actions token used by this workflow cannot create the Pages site. After enabling it, run the workflow from the **Actions** tab or push another commit to main.
-
-Expected site URL: https://yassir030.github.io/GTA-Times-Square-mobile/
-
-
-## Missions
-
-- Open **MISSIONS** in the game to access the mission board.
-- Solo contracts: **Midnight Courier**, **VIP Pickup**, **City Sprint**, **Broadway Rally** (four car checkpoints) and **Pedestrian Dash** (three checkpoints on foot).
-- Co-op contracts: **Convoy Run**, **Double Delivery** and **Crew Relay** (three shared checkpoints). Start or join an online room first; starting a co-op contract shares its route with the room.
-- Follow the amber target marker and radar. Checkpoint missions advance to the next marker when you reach the current one. Complete the route before the countdown expires to earn session-only cash; progress and rewards reset when the page is reloaded.
-- In co-op, every connected player must reach the shared marker (and be in a vehicle for Convoy Run) before the team completes the mission. Mission start/completion events are relayed through the room host. This prototype does not have a persistent economy or authoritative anti-cheat server.
