@@ -2,13 +2,15 @@
 // Each model is re-centred so its origin is on the ground at the centre of its footprint.
 import * as THREE from 'three';
 
+const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
+
 const IDS = ['trashbag', 'utility_box_01', 'wooden_crate_02', 'old_tyre', 'barrel_03', 'cement_bag', 'metal_trash_can'];
 
 export async function loadModels(G) {
   const models = {};
   await Promise.all(IDS.map(async (id) => {
     try {
-      const scene = await G.assets.gltf(`/assets/props/${id}/${id}_1k.gltf`);
+      const scene = await G.assets.gltf(BASE + 'assets/props/' + id + '/' + id + '_1k.gltf');
       scene.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(scene), c = box.getCenter(new THREE.Vector3());
       const fix = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z);
