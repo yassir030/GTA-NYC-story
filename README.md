@@ -1,6 +1,6 @@
 # GTA Times Square
 
-An open-world driving and shooting game set in Times Square, New York, that runs in the browser. It is built with [three.js](https://threejs.org/).
+An open-world driving game set in Times Square, New York, built with [three.js](https://threejs.org/) and designed primarily for laptop and desktop PC browsers.
 
 ![Driving down 42nd Street](screenshots/driving.jpg)
 ![Times Square at night](screenshots/times-square-night.jpg)
@@ -71,7 +71,7 @@ Expected site URL: https://yassir030.github.io/GTA-Times-Square-mobile/
 ## Missions
 
 - Open **MISSIONS** in the game to access the mission board.
-- Solo contracts: **Midnight Courier**, **VIP Pickup** (requires a vehicle), and **City Sprint**.
-- Co-op contracts: **Convoy Run** (requires a vehicle) and **Double Delivery**. Start or join an online room first; starting a co-op contract shares its objective with the room.
-- Reach the amber target marker before the countdown expires. The target is also shown on the radar. Completing a contract awards session-only cash; progress and rewards reset when the page is reloaded.
+- Solo contracts: **Midnight Courier**, **VIP Pickup**, **City Sprint**, **Broadway Rally** (four car checkpoints) and **Pedestrian Dash** (three checkpoints on foot).
+- Co-op contracts: **Convoy Run**, **Double Delivery** and **Crew Relay** (three shared checkpoints). Start or join an online room first; starting a co-op contract shares its route with the room.
+- Follow the amber target marker and radar. Checkpoint missions advance to the next marker when you reach the current one. Complete the route before the countdown expires to earn session-only cash; progress and rewards reset when the page is reloaded.
 - In co-op, every connected player must reach the shared marker (and be in a vehicle for Convoy Run) before the team completes the mission. Mission start/completion events are relayed through the room host. This prototype does not have a persistent economy or authoritative anti-cheat server.
