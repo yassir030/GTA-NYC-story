@@ -51,3 +51,18 @@ The code is released under the [MIT licence](LICENSE). The MIT licence does not 
 Some code comments mention build tools and asset sources that are not part of this repository.
 
 This is a fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is their trademark.
+
+## Online multiplayer
+
+- Open the **ONLINE** panel in the game and choose Michael, Franklin, Trevor, Jason, Lucia or the original Online Avatar.
+- Enter a player name, then choose **Host room** and share the room code. Friends enter the same code and choose **Join room**.
+- A session supports up to eight players. Player positions, movement and driven vehicles are synchronised, with a player list and floating name labels.
+- GitHub Actions builds and publishes the game to GitHub Pages. WebRTC connects players directly; PeerJS Cloud is used for room signalling.
+- Sessions are temporary and peer-to-peer. There are no accounts, persistent world saves, voice chat or authoritative dedicated game server. A network that blocks WebRTC may prevent a connection.
+- The GTA character names are selection presets mapped onto this repository's own stylised character assets. They are not Rockstar character models or exact likenesses.
+
+### GitHub Pages
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** if it is not already enabled. The workflow below requests Pages enablement and deploys each push to main.
+
+Expected site URL: https://yassir030.github.io/GTA-Times-Square-mobile/
