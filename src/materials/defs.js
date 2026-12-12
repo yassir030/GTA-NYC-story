@@ -11,7 +11,8 @@
 //   paint     0..1 cover of a paint layer in `paintColor` over the base, paintRough its roughness
 //   wetHi/wetLo  wet roughness on high points / in pits (ground kinds), relief: stones poking out of puddle rims
 //   wet       scale on the global wetness (0 = always dry)
-const PA = '/assets/materials/';
+const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
+const PA = BASE + 'assets/materials/';
 // res: colour and normal map size; armRes: the packed AO / roughness / metal map (it carries no fine detail, so it can stay smaller)
 const ph = (id, res = '1k', diff = 'diff', armRes = res) => ({ alb: `${PA}${id}/${id}_${diff}_${res}.jpg`, nor: `${PA}${id}/${id}_nor_gl_${res}.jpg`, arm: `${PA}${id}/${id}_arm_${armRes}.jpg` });
 
