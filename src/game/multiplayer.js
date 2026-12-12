@@ -699,7 +699,8 @@ export function makeMultiplayer(G, world) {
     get connected() { return !!peer && connections.size > 0; },
     getPlayerStates() {
       const local = world.player;
-      return [{ x: local.pos.x, z: local.pos.z, mode: local.mode }, ...[...remotePlayers.values()].filter((remote) => remote.target && performance.now() - remote.lastSeen <= 20000).map((remote) => ({ x: remote.target.x, z: remote.target.z, mode: remote.target.mode }))];
+      const localPos = local.mode === 'car' && local.vehicle ? local.vehicle.pos : local.pos;
+      return [{ x: localPos.x, z: localPos.z, mode: local.mode }, ...[...remotePlayers.values()].filter((remote) => remote.target && performance.now() - remote.lastSeen <= 20000).map((remote) => { const state = remote.target; const pos = state.mode === 'car' && state.vehicle ? state.vehicle : state; return { x: pos.x, z: pos.z, mode: state.mode }; })];
     },
     sendMissionEvent(payload) {
       if (!peer || !payload || typeof payload !== 'object') return false;
