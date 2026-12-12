@@ -390,6 +390,9 @@ export function makeMultiplayer(G, world) {
       if (role === 'host' && playerId) broadcast({ type: 'leave', playerId }, connection);
     } else if (message.type === 'room-closed') {
       if (role === 'guest' && connection.peer === roomPeerId(currentRoom)) endGuestSession();
+    } else if (message.type === 'mission-event') {
+      if (role === 'host') broadcast(message, connection);
+      world.missions?.receive?.(message.payload);
     }
   }
 
@@ -693,6 +696,17 @@ export function makeMultiplayer(G, world) {
     disconnect,
     open: openPanel,
     get playerCount() { return Math.min(MAX_PLAYERS, remotePlayers.size + 1); },
+    get connected() { return !!peer && connections.size > 0; },
+    sendMissionEvent(payload) {
+      if (!peer || !payload || typeof payload !== 'object') return false;
+      const message = { type: 'mission-event', payload };
+      if (role === 'host') broadcast(message);
+      else {
+        const hostConnection = connections.get(roomPeerId(currentRoom)) || [...connections.values()][0];
+        sendTo(hostConnection, message);
+      }
+      return true;
+    },
     debugState() {
       return { role, room: currentRoom, players: Math.min(MAX_PLAYERS, remotePlayers.size + 1), connectedPeers: connections.size };
     },
