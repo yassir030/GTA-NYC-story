@@ -66,3 +66,12 @@ This is a fan project. It is not affiliated with or endorsed by Rockstar Games o
 Before the first deployment, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. This one-time repository setting must be enabled manually; the Actions token used by this workflow cannot create the Pages site. After enabling it, run the workflow from the **Actions** tab or push another commit to main.
 
 Expected site URL: https://yassir030.github.io/GTA-Times-Square-mobile/
+
+
+## Missions
+
+- Open **MISSIONS** in the game to access the mission board.
+- Solo contracts: **Midnight Courier**, **VIP Pickup** (requires a vehicle), and **City Sprint**.
+- Co-op contracts: **Convoy Run** (requires a vehicle) and **Double Delivery**. Start or join an online room first; starting a co-op contract shares its objective with the room.
+- Reach the amber target marker before the countdown expires. The target is also shown on the radar. Completing a contract awards session-only cash; progress and rewards reset when the page is reloaded.
+- Co-op progress is client-side and synchronised as mission start/completion events through the room host. This prototype does not have a persistent economy or authoritative anti-cheat server.
