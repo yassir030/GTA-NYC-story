@@ -74,4 +74,4 @@ Expected site URL: https://yassir030.github.io/GTA-Times-Square-mobile/
 - Solo contracts: **Midnight Courier**, **VIP Pickup** (requires a vehicle), and **City Sprint**.
 - Co-op contracts: **Convoy Run** (requires a vehicle) and **Double Delivery**. Start or join an online room first; starting a co-op contract shares its objective with the room.
 - Reach the amber target marker before the countdown expires. The target is also shown on the radar. Completing a contract awards session-only cash; progress and rewards reset when the page is reloaded.
-- Co-op progress is client-side and synchronised as mission start/completion events through the room host. This prototype does not have a persistent economy or authoritative anti-cheat server.
+- In co-op, every connected player must reach the shared marker (and be in a vehicle for Convoy Run) before the team completes the mission. Mission start/completion events are relayed through the room host. This prototype does not have a persistent economy or authoritative anti-cheat server.
