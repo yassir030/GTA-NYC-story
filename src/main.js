@@ -71,14 +71,14 @@ async function main() {
   if (params.show) for (const rel of [`./${params.show}/showcase.js`, `./world/${params.show}/showcase.js`]) { const l = await findModule(rel); if (l) showcaseLoaders[rel] = l; }
   const canvas = document.getElementById('game');
   const testMode = !!(params.shot || params.show || params.step || params.q === 'test');
-  const mobileDevice = window.matchMedia?.('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const G = {
     THREE, params, level, surfaceAt, groundY,
     rng: makeRng(Number(params.seed || level.seed)),
     events: makeEvents(),
     time: { t: 0, dt: 0, frame: 0 },
-    quality: pickQuality(params.q || (testMode ? 'test' : mobileDevice ? 'mobile' : 'high')),
-    isMobile: mobileDevice,
+    // This build targets laptop and desktop PCs: use the full desktop quality profile by default.
+    quality: pickQuality(params.q || (testMode ? 'test' : 'high')),
+    isMobile: false,
     assets: makeAssets(),
     collision: makeCollision(),
     input: makeInput(canvas, { padLook: params.padlook, phoneSpread: params.phonespread }),
@@ -131,7 +131,7 @@ async function main() {
   // screen is devicePixelRatio 2, so four times the pixels of the window), capped at 2. `?pr=1.5`
   // pins it; key P cycles auto / 1x / 1.5x / 2x; in auto the loop below lowers it only to protect
   // a 30 fps floor. Frame rate above that floor is deliberately traded for sharpness.
-  const prCap = () => Math.min(window.devicePixelRatio || 1, G.isMobile ? 1 : 2);
+  const prCap = () => Math.min(window.devicePixelRatio || 1, 2);
   let prMode = params.pr ? 'pinned' : 'auto';
   let dynPr = params.pr ? Number(params.pr) : prCap();
   const resize = () => {
