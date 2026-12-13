@@ -173,7 +173,7 @@ export function makeMissionBoard(G, world) {
 
   const api = {
     update(dt) {
-      if (!active) return;
+      if (!active || world.mission?.phase === 'title') return;
       active.remaining -= dt;
       const d = distance(world.player.pos, active.target);
       if (d < 13 && (!active.contract.requireCar || world.player.mode === 'car')) {
