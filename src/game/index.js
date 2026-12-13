@@ -81,10 +81,10 @@ export async function create(G) {
   // ---- start -------------------------------------------------------------------------------
   // The game is free roam: the title screen, then out into the city.
   hud.setVisible(false);
-  const begin = () => { G.input.lock(); G.audio?.unlock(); mission.roam(); };
+  const begin = () => { G.input.lock(); G.audio?.unlock(); mission.roam(); world.save?.restore(); };
   hud.onStart(() => { begin(); if (G.level.brand) G.audio?.ui?.('menuSelect'); });
   document.getElementById('game').addEventListener('click', () => { if (mission.phase !== 'title') G.input.lock(); });
-  if (G.params.autostart || G.testMode) { hud.showTitle(false); if (G.params.autostart) { mission.roam(); G.audio?.unlock(); } }
+  if (G.params.autostart || G.testMode) { hud.showTitle(false); if (G.params.autostart) { mission.roam(); world.save?.restore(); G.audio?.unlock(); } }
   G.events.on('tod', (e) => { if (mission.phase !== 'title') hud.toast(e.label); });
   G.events.on('weather', (e) => { if (mission.phase !== 'title' && e) hud.toast(e.label); });   // Rain / Clear (src/core/tod.js, key Y)
 
