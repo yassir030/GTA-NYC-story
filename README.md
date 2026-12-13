@@ -58,7 +58,7 @@ The first time, your phone may show a certificate warning because the local cont
 
 ## Story Mode
 
-Open **STORY MODE** to play the 20-quest, five-chapter solo campaign: *A City of Favors*, *Loose Ends*, *The Northstar Plan*, *A Different Deal* and *Times Square Together*. Meet recurring characters, follow a connected neighborhood story, complete multi-stop routes, and unlock each next quest. Story progress and earned rewards are saved locally in this browser; no account or online service is used. The existing 12 solo contracts remain available separately from **MISSIONS**.
+Open **STORY MODE** to play the 20-quest, five-chapter solo campaign: *A City of Favors*, *Loose Ends*, *The Northstar Plan*, *A Different Deal* and *Times Square Together*. Meet recurring characters, follow a connected neighborhood story, complete multi-stop routes, and unlock each next quest. Story progress, earned rewards and active quest checkpoints are saved locally on this device; no account or online service is used. The existing 12 solo contracts remain available separately from **MISSIONS**.
 
 ## Solo missions
 
@@ -77,9 +77,9 @@ Open **MISSIONS** in the game. There are 12 solo contracts:
 - Night Shift
 - Times Square Grand Tour
 
-Follow the amber marker and radar. Longer routes have multiple checkpoints. Some missions require a car; others must be completed on foot. Complete the route before the countdown expires to earn session-only cash. Progress and rewards reset when you close or reload the game.
+Follow the amber marker and radar. Longer routes have multiple checkpoints. Some missions require a car; others must be completed on foot. Complete the route before the countdown expires to earn session-only cash. Solo contract progress, active route checkpoints and rewards are now saved locally and restored when you reopen the game.
 
-## Offline notes
+## Save system and checkpoints\n\nThe **SAVE / CHECKPOINTS** panel automatically saves your current position every few seconds and when the game is closed. It keeps a short history of previous locations, lets you restore an earlier checkpoint, and saves story progress, active mission routes, checkpoint number, remaining time and earned rewards on this device. A restored car location loads you back on foot at the same saved spot. Browser storage is local to that browser/app installation; clearing site data or uninstalling the app can remove these saves.\n\n## Offline notes
 
 - Gameplay, the city, missions, graphics and audio are served from local project files.
 - There is no online multiplayer, PeerJS connection, hosted game website, account or cloud save.
