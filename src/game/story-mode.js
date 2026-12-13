@@ -176,7 +176,7 @@ export function makeStoryMode(G, world) {
       render();
       say(old.speaker, old.outro + (old.index === 19 ? ' Campaign progress is saved on this computer.' : ' Your next story mission is now unlocked.'), () => { render(); });
     } else {
-      save();
+      save(); world.save?.save(false);
       world.hud.banner('MISSION FAILED', old.title + ' · time expired', 4);
       G.events.emit('mission', { phase: 'story-failed', id: 'story-' + old.index, mode: 'solo' });
       say(old.speaker, 'We ran out of time. Take a moment, then try the mission again.', () => render());
