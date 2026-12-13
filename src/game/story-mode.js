@@ -157,7 +157,7 @@ export function makeStoryMode(G, world) {
     const route = []; let from = world.player.pos;
     for (let i=0;i<Math.max(1,Math.min(6,count));i++) { const next = makeTarget(from, 'story-' + index + '-' + i); route.push(next); from = next; }
     active = { index, title, description, speaker, objective, category, route, checkpoint: 0, remaining: seconds, seconds, requireCar, reward: 650 + index * 75, outro };
-    save();
+    save(); world.save?.save(false);
     close();
     say(speaker, intro, () => {
       world.hud.objective('STORY: ' + title + ' · ' + objective);
@@ -170,7 +170,7 @@ export function makeStoryMode(G, world) {
     if (!active) return;
     const old = active; active = null; world.hud.objective('');
     if (success) {
-      completed.add(old.index); earned += old.reward; save();
+      completed.add(old.index); earned += old.reward; save(); world.save?.save(false);
       world.hud.banner('STORY MISSION COMPLETE', '+$' + old.reward.toLocaleString() + ' · ' + old.title, 5);
       G.events.emit('mission', { phase: 'story-complete', id: 'story-' + old.index, mode: 'solo' });
       render();
@@ -195,7 +195,7 @@ export function makeStoryMode(G, world) {
       const modeOk = !active.requireCar || world.player.mode === 'car';
       if (d < 14 && modeOk) {
         active.checkpoint++;
-        save();
+        save(); world.save?.save(false);
         if (active.checkpoint >= active.route.length) { finish(true); return; }
         world.hud.objective('STORY: ' + active.title + ' · Stop ' + active.checkpoint + '/' + active.route.length);
         world.hud.toast('Story checkpoint ' + active.checkpoint + '/' + active.route.length);
