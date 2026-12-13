@@ -13,6 +13,7 @@ import { makeMission } from './mission.js';
 import { makePause } from './pause.js';
 import { makeMissionBoard } from './mission-board.js';
 import { makeStoryMode } from './story-mode.js';
+import { makeSaveState } from './save-state.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -70,6 +71,7 @@ export async function create(G) {
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
   world.missions = makeMissionBoard(G, world);
   world.story = makeStoryMode(G, world);
+  world.save = makeSaveState(G, world);
   const { player, wanted, mission, police, peds, hud } = world;
 
   // ---- audio wiring ------------------------------------------------------------------------
@@ -79,10 +81,10 @@ export async function create(G) {
   // ---- start -------------------------------------------------------------------------------
   // The game is free roam: the title screen, then out into the city.
   hud.setVisible(false);
-  const begin = () => { G.input.lock(); G.audio?.unlock(); mission.roam(); };
+  const begin = () => { G.input.lock(); G.audio?.unlock(); mission.roam(); world.save?.restore(); };
   hud.onStart(() => { begin(); if (G.level.brand) G.audio?.ui?.('menuSelect'); });
   document.getElementById('game').addEventListener('click', () => { if (mission.phase !== 'title') G.input.lock(); });
-  if (G.params.autostart || G.testMode) { hud.showTitle(false); if (G.params.autostart) { mission.roam(); G.audio?.unlock(); } }
+  if (G.params.autostart || G.testMode) { hud.showTitle(false); if (G.params.autostart) { mission.roam(); world.save?.restore(); G.audio?.unlock(); } }
   G.events.on('tod', (e) => { if (mission.phase !== 'title') hud.toast(e.label); });
   G.events.on('weather', (e) => { if (mission.phase !== 'title' && e) hud.toast(e.label); });   // Rain / Clear (src/core/tod.js, key Y)
 
@@ -165,6 +167,7 @@ export async function create(G) {
       hud.update(dt);
       world.missions.update(dt);
       world.story.update(dt);
+      world.save.update(dt);
     },
     // What the automated playthrough reads. Positions come straight from the scene objects.
     debugState() {

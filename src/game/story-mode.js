@@ -88,11 +88,21 @@ export function makeStoryMode(G, world) {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     if (Array.isArray(saved.completed)) completed = new Set(saved.completed.filter(Number.isInteger).filter((n) => n >= 0 && n < 20));
     earned = Number(saved.earned) || 0;
+    if (saved.active && Number.isInteger(saved.active.index)) active = saved.active;
   } catch {}
   const flat = CHAPTERS.flatMap((chapter, ci) => chapter.quests.map((q, qi) => ({ chapter, ci, qi, index: ci * 4 + qi, data: q })));
   const currentIndex = () => { for (const q of flat) if (!completed.has(q.index)) return q.index; return 20; };
-  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ completed: [...completed], earned })); } catch {} };
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ completed: [...completed], earned, active })); } catch {} };
   const current = () => flat[currentIndex()] || null;
+  function normalizeActive(value) {
+    if (!value || !Number.isInteger(value.index) || value.index < 0 || value.index >= 20 || !Array.isArray(value.route) || !value.route.length || value.route.length > 6) return null;
+    const item = flat[value.index], q = item?.data;
+    const route = value.route.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.z)).map((p) => ({ x: p.x, z: p.z }));
+    if (!q || route.length !== value.route.length) return null;
+    const checkpoint = clamp(Number(value.checkpoint) || 0, 0, route.length - 1);
+    return { index: value.index, title: q[0], description: q[1], speaker: q[2], objective: q[4], category: q[5], route, checkpoint, remaining: clamp(Number(value.remaining) || q[7], 1, q[7]), seconds: q[7], requireCar: q[8], reward: 650 + value.index * 75, outro: q[9] };
+  }
+  active = normalizeActive(active);
   function open() { document.exitPointerLock?.(); backdrop.classList.add('open'); render(); }
   function close() { backdrop.classList.remove('open'); }
   function say(speaker, line, action) {
@@ -147,6 +157,7 @@ export function makeStoryMode(G, world) {
     const route = []; let from = world.player.pos;
     for (let i=0;i<Math.max(1,Math.min(6,count));i++) { const next = makeTarget(from, 'story-' + index + '-' + i); route.push(next); from = next; }
     active = { index, title, description, speaker, objective, category, route, checkpoint: 0, remaining: seconds, seconds, requireCar, reward: 650 + index * 75, outro };
+    save(); world.save?.save(false);
     close();
     say(speaker, intro, () => {
       world.hud.objective('STORY: ' + title + ' · ' + objective);
@@ -159,12 +170,13 @@ export function makeStoryMode(G, world) {
     if (!active) return;
     const old = active; active = null; world.hud.objective('');
     if (success) {
-      completed.add(old.index); earned += old.reward; save();
+      completed.add(old.index); earned += old.reward; save(); world.save?.save(false);
       world.hud.banner('STORY MISSION COMPLETE', '+$' + old.reward.toLocaleString() + ' · ' + old.title, 5);
       G.events.emit('mission', { phase: 'story-complete', id: 'story-' + old.index, mode: 'solo' });
       render();
       say(old.speaker, old.outro + (old.index === 19 ? ' Campaign progress is saved on this computer.' : ' Your next story mission is now unlocked.'), () => { render(); });
     } else {
+      save(); world.save?.save(false);
       world.hud.banner('MISSION FAILED', old.title + ' · time expired', 4);
       G.events.emit('mission', { phase: 'story-failed', id: 'story-' + old.index, mode: 'solo' });
       say(old.speaker, 'We ran out of time. Take a moment, then try the mission again.', () => render());
@@ -177,12 +189,13 @@ export function makeStoryMode(G, world) {
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
   const api = {
     update(dt) {
-      if (!active) return;
+      if (!active || world.mission?.phase === 'title') return;
       active.remaining -= dt;
       const d = distance(world.player.pos, active.route[active.checkpoint]);
       const modeOk = !active.requireCar || world.player.mode === 'car';
       if (d < 14 && modeOk) {
         active.checkpoint++;
+        save(); world.save?.save(false);
         if (active.checkpoint >= active.route.length) { finish(true); return; }
         world.hud.objective('STORY: ' + active.title + ' · Stop ' + active.checkpoint + '/' + active.route.length);
         world.hud.toast('Story checkpoint ' + active.checkpoint + '/' + active.route.length);
@@ -190,7 +203,16 @@ export function makeStoryMode(G, world) {
       if (active.remaining <= 0) { finish(false); return; }
     },
     markedPos() { return active ? active.route[active.checkpoint] : null; },
-    debugState() { return { active: active?.index ?? null, completed: [...completed], total: 20, earned }; },
+    serialize() { return { completed: [...completed], earned, active }; },
+    restore(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if (Array.isArray(saved.completed)) completed = new Set(saved.completed.filter((n) => Number.isInteger(n) && n >= 0 && n < 20));
+      earned = Math.max(0, Number(saved.earned) || 0);
+      active = normalizeActive(saved.active);
+      save(); render();
+      if (active) world.hud.objective('STORY: ' + active.title + ' · Stop ' + (active.checkpoint + 1) + '/' + active.route.length);
+    },
+    debugState() { return { active: active?.index ?? null, checkpoint: active?.checkpoint ?? null, completed: [...completed], total: 20, earned }; },
   };
   render();
   return api;
