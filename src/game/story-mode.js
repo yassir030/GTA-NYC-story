@@ -102,6 +102,7 @@ export function makeStoryMode(G, world) {
     const checkpoint = clamp(Number(value.checkpoint) || 0, 0, route.length - 1);
     return { index: value.index, title: q[0], description: q[1], speaker: q[2], objective: q[4], category: q[5], route, checkpoint, remaining: clamp(Number(value.remaining) || q[7], 1, q[7]), seconds: q[7], requireCar: q[8], reward: 650 + value.index * 75, outro: q[9] };
   }
+  active = normalizeActive(active);
   function open() { document.exitPointerLock?.(); backdrop.classList.add('open'); render(); }
   function close() { backdrop.classList.remove('open'); }
   function say(speaker, line, action) {
