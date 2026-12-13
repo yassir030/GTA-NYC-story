@@ -189,7 +189,7 @@ export function makeStoryMode(G, world) {
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
   const api = {
     update(dt) {
-      if (!active) return;
+      if (!active || world.mission?.phase === 'title') return;
       active.remaining -= dt;
       const d = distance(world.player.pos, active.route[active.checkpoint]);
       const modeOk = !active.requireCar || world.player.mode === 'car';
