@@ -19,6 +19,7 @@ export function makeSaveState(G, world) {
     if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.z)) return false;
     const bounds = G.level.playable || G.level.bounds;
     const p = world.player;
+    if (p.mode === 'car') p.exitVehicle?.();
     p.pos.set(
       Math.max(bounds.minX + 2, Math.min(bounds.maxX - 2, point.x)),
       Number.isFinite(point.y) ? point.y : G.groundY(point.x, point.z),
@@ -27,7 +28,6 @@ export function makeSaveState(G, world) {
     p.yaw = Number.isFinite(point.yaw) ? point.yaw : p.yaw;
     p.pitch = Number.isFinite(point.pitch) ? point.pitch : p.pitch;
     // A saved vehicle is restored as an on-foot spawn at the same spot to avoid duplicating cars.
-    if (p.mode === 'car') p.exitVehicle?.();
     p.mode = 'foot'; p.vehicle = null; p.speed = 0; p.cancelJump?.();
     p.char?.setState?.(p.fp ? 'hidden' : 'normal');
     p.char?.group && (p.char.group.visible = true);
