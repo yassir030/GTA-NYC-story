@@ -56,6 +56,10 @@ The phone controller is optional. It connects directly to the local development 
 
 The first time, your phone may show a certificate warning because the local controller uses a self-signed HTTPS certificate. The tilt controls need this secure local page. Keep the terminal running while you use the phone controller.
 
+## Story Mode
+
+Open **STORY MODE** to play the 20-quest, five-chapter solo campaign: *A City of Favors*, *Loose Ends*, *The Northstar Plan*, *A Different Deal* and *Times Square Together*. Meet recurring characters, follow a connected neighborhood story, complete multi-stop routes, and unlock each next quest. Story progress and earned rewards are saved locally in this browser; no account or online service is used. The existing 12 solo contracts remain available separately from **MISSIONS**.
+
 ## Solo missions
 
 Open **MISSIONS** in the game. There are 12 solo contracts:
