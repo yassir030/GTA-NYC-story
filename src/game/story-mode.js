@@ -128,7 +128,7 @@ export function makeStoryMode(G, world) {
         title.textContent = q[0]; desc.textContent = q[5] + ' · ' + (q[6] > 1 ? q[6] + ' stops' : '1 destination');
         info.append(title,desc);
         const button = document.createElement('button'), unlocked = index === currentIndex() || completed.has(index);
-        button.textContent = completed.has(index) ? 'REPLAY' : active?.index === index ? 'ACTIVE' : 'START';
+        button.textContent = completed.has(index) ? 'RECAP' : active?.index === index ? 'ACTIVE' : 'START';
         button.disabled = !!active || (!unlocked && !completed.has(index));
         button.addEventListener('click', () => completed.has(index) ? say(q[2], q[9], () => {}) : beginQuest(index));
         row.append(n,info,button); section.append(row);
