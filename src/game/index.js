@@ -12,6 +12,7 @@ import { makeTraffic } from './traffic.js';
 import { makeMission } from './mission.js';
 import { makePause } from './pause.js';
 import { makeMissionBoard } from './mission-board.js';
+import { makeStoryMode } from './story-mode.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -68,6 +69,7 @@ export async function create(G) {
   world.pause = makePause(G, world);
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
   world.missions = makeMissionBoard(G, world);
+  world.story = makeStoryMode(G, world);
   const { player, wanted, mission, police, peds, hud } = world;
 
   // ---- audio wiring ------------------------------------------------------------------------
@@ -151,6 +153,7 @@ export async function create(G) {
         const blips = police.units.filter((u) => u.state !== 'leave').map((u) => ({ x: u.v.pos.x, z: u.v.pos.z, kind: 'police' }));
         const mp = mission.markedPos(); if (mp) blips.push({ x: mp.x, z: mp.z, kind: 'target' });
         const contractTarget = world.missions.markedPos(); if (contractTarget) blips.push({ x: contractTarget.x, z: contractTarget.z, kind: 'target' });
+        const storyTarget = world.story.markedPos(); if (storyTarget) blips.push({ x: storyTarget.x, z: storyTarget.z, kind: 'target' });
         const st = G.level.store?.door; if (st) blips.push({ x: st.x, z: st.z, kind: 'store' });
         const lc = player.lastCar; if (lc && player.mode === 'foot' && !lc.wrecked && !lc.removed) blips.push({ x: lc.pos.x, z: lc.pos.z, heading: lc.heading, kind: 'car' });
         // The map turns with the camera, on foot and in a car alike (following the car's heading in a car made
@@ -161,6 +164,7 @@ export async function create(G) {
       }
       hud.update(dt);
       world.missions.update(dt);
+      world.story.update(dt);
     },
     // What the automated playthrough reads. Positions come straight from the scene objects.
     debugState() {
@@ -174,7 +178,7 @@ export async function create(G) {
         cops: police.units.map((u) => ({ x: +u.v.pos.x.toFixed(1), z: +u.v.pos.z.toFixed(1), speed: +u.v.speed.toFixed(1), state: u.state })),
         traffic: world.traffic.cars.map((v) => ({ x: +v.pos.x.toFixed(1), z: +v.pos.z.toFixed(1) })),
         officers: police.officers.length, peds: peds.peds.filter((p) => p.alive).length,
-        missions: world.missions.debugState(),
+        missions: world.missions.debugState(), story: world.story.debugState(),
         placeholders: { vehicles: !!G.vehicles.isPlaceholder, characters: !!G.characters.isPlaceholder },
       };
     },
