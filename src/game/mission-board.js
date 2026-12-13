@@ -136,6 +136,7 @@ export function makeMissionBoard(G, world) {
     }
     active = { contract, route, checkpoint: 0, target: route[0], remaining: contract.seconds };
     completed.delete(id);
+    world.save?.save(false);
     const objective = route.length > 1 ? 'Checkpoint 1/' + route.length + ': ' + contract.objective : contract.objective;
     world.hud.objective(objective);
     world.hud.toast(contract.title + ' started');
@@ -148,6 +149,7 @@ export function makeMissionBoard(G, world) {
     if (!active || active.checkpoint >= active.route.length - 1) return false;
     active.checkpoint++;
     active.target = active.route[active.checkpoint];
+    world.save?.save(false);
     world.hud.objective('Checkpoint ' + (active.checkpoint + 1) + '/' + active.route.length + ': ' + active.contract.objective);
     world.hud.toast('Checkpoint ' + (active.checkpoint + 1) + '/' + active.route.length);
     return true;
@@ -161,6 +163,7 @@ export function makeMissionBoard(G, world) {
       world.hud.banner('MISSION COMPLETE', '+$' + old.contract.reward.toLocaleString() + ' · ' + old.contract.title, 5);
     } else world.hud.banner('MISSION FAILED', old.contract.title + ' · time expired', 4);
     G.events.emit('mission', { phase: success ? 'contract-complete' : 'contract-failed', id: old.contract.id, mode: 'solo' });
+    world.save?.save(false);
     render();
   }
 
@@ -181,7 +184,21 @@ export function makeMissionBoard(G, world) {
       if (G.time.frame % 20 === 0) render();
     },
     markedPos() { return active ? active.target : null; },
-    debugState() { return { active: active?.contract.id || null, remaining: active ? +active.remaining.toFixed(1) : null, earned, completed: [...completed] }; },
+    serialize() { return { earned, completed: [...completed], active: active ? { id: active.contract.id, route: active.route, checkpoint: active.checkpoint, remaining: active.remaining } : null }; },
+    restore(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      earned = Math.max(0, Number(saved.earned) || 0);
+      if (Array.isArray(saved.completed)) for (const id of saved.completed) if (CONTRACTS.some((item) => item.id === id)) completed.add(id);
+      const item = CONTRACTS.find((entry) => entry.id === saved.active?.id);
+      const route = Array.isArray(saved.active?.route) ? saved.active.route.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.z)).slice(0, 6) : [];
+      if (item && route.length && route.length === saved.active.route.length) {
+        const checkpoint = clamp(Number(saved.active.checkpoint) || 0, 0, route.length - 1);
+        active = { contract: item, route, checkpoint, target: route[checkpoint], remaining: clamp(Number(saved.active.remaining) || item.seconds, 1, item.seconds) };
+        world.hud.objective('Checkpoint ' + (checkpoint + 1) + '/' + route.length + ': ' + item.objective);
+      }
+      render();
+    },
+    debugState() { return { active: active?.contract.id || null, checkpoint: active?.checkpoint ?? null, remaining: active ? +active.remaining.toFixed(1) : null, earned, completed: [...completed] }; },
   };
   render();
   return api;
