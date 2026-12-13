@@ -13,6 +13,7 @@ import { makeMission } from './mission.js';
 import { makePause } from './pause.js';
 import { makeMissionBoard } from './mission-board.js';
 import { makeStoryMode } from './story-mode.js';
+import { makeSaveState } from './save-state.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -70,6 +71,7 @@ export async function create(G) {
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
   world.missions = makeMissionBoard(G, world);
   world.story = makeStoryMode(G, world);
+  world.save = makeSaveState(G, world);
   const { player, wanted, mission, police, peds, hud } = world;
 
   // ---- audio wiring ------------------------------------------------------------------------
@@ -165,6 +167,7 @@ export async function create(G) {
       hud.update(dt);
       world.missions.update(dt);
       world.story.update(dt);
+      world.save.update(dt);
     },
     // What the automated playthrough reads. Positions come straight from the scene objects.
     debugState() {
