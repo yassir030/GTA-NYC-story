@@ -105,12 +105,18 @@ export function createMultiplayerServer(options = {}) {
   }
 
   function createPlayer(socket, details) {
+    const initial = normalizePlayerState(details);
     return {
       id: socket.id,
       name: normalizeName(details?.name),
-      characterId: normalizeCharacterId(details?.characterId),
-      x: 0, y: 0, z: 0, yaw: 0,
-      mode: 'foot', vehicleType: 'sedan', vehicleColor: 2,
+      characterId: initial?.characterId || normalizeCharacterId(details?.characterId),
+      x: initial?.x ?? 0,
+      y: initial?.y ?? 0,
+      z: initial?.z ?? 0,
+      yaw: initial?.yaw ?? 0,
+      mode: initial?.mode ?? 'foot',
+      vehicleType: initial?.vehicleType ?? 'sedan',
+      vehicleColor: initial?.vehicleColor ?? 2,
       updatedAt: Date.now(),
     };
   }
