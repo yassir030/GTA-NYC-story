@@ -9,6 +9,7 @@ import { evaluateStoryEnding } from '../src/game/story-mode.js';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const missionBoard = read('src/game/mission-board.js');
 const game = read('src/game/index.js');
+const main = read('src/main.js');
 const story = read('src/game/story-mode.js');
 const saveState = read('src/game/save-state.js');
 const phone = read('src/phone/link.js');
