@@ -48,7 +48,7 @@ function createRemoteCar() {
 
 export function makeMultiplayer(G, world) {
   const remotes = new Map();
-  let socket = null, pendingAction = null, roomCode = '', playerId = '', hostId = '';
+  let socket = null, socketBase = '', pendingAction = null, roomCode = '', playerId = '', hostId = '';
   let sendElapsed = 0, statusText = 'Offline · no room connected';
   const root = document.createElement('div');
   root.id = 'ts-multiplayer';
@@ -111,12 +111,21 @@ export function makeMultiplayer(G, world) {
     nameInput.value = localStorage.getItem('gta-ts-multiplayer-name') || 'Player';
   } catch {}
 
-  for (const preset of CHARACTER_ROSTER) {
+  const localModel = world.player.char.kind === 'player' ? 'player' : 'ped';
+  for (const preset of CHARACTER_ROSTER.filter((entry) => entry.model === localModel)) {
     const option = document.createElement('option');
     option.value = preset.id;
     option.textContent = preset.name;
     characterInput.append(option);
   }
+  characterInput.addEventListener('change', () => {
+    const preset = getCharacterPreset(characterInput.value);
+    if (world.player.char.kind === 'ped') world.player.char.setVariant?.(preset.variant);
+    world.player.characterId = preset.id;
+    world.player.char.characterId = preset.id;
+    try { localStorage.setItem('gta-ts-character', preset.id); } catch {}
+    setStatus('Character selected: ' + preset.name + '. This choice is shared with the room.');
+  });
   const initialCharacter = world.player.characterId || 'franklin';
   characterInput.value = getCharacterPreset(initialCharacter).id;
 
@@ -228,6 +237,11 @@ export function makeMultiplayer(G, world) {
     const base = cleanBase(serverInput.value);
     if (!/^https?:\/\//i.test(base)) { setStatus('Enter a full server address starting with http:// or https://'); return; }
     if (location.protocol === 'https:' && base.startsWith('http:')) { setStatus('This game page uses HTTPS. The multiplayer server must also use HTTPS.'); return; }
+    if (socket && socketBase && socketBase !== base) {
+      socket.disconnect();
+      socket = null;
+      socketBase = '';
+    }
     pendingAction = { event: action, payload: request };
     try {
       localStorage.setItem('gta-ts-multiplayer-server', base);
@@ -240,6 +254,7 @@ export function makeMultiplayer(G, world) {
         else socket.connect();
         return;
       }
+      socketBase = base;
       socket = ioClient(base, { transports: ['websocket', 'polling'], reconnection: true, timeout: 8000 });
       socket.on('connect', () => {
         setStatus('Connected to relay. Joining room…');
@@ -276,7 +291,7 @@ export function makeMultiplayer(G, world) {
   function leave() {
     if (socket?.connected) socket.emit('room:leave');
     socket?.disconnect();
-    socket = null; roomCode = ''; playerId = ''; hostId = '';
+    socket = null; socketBase = ''; roomCode = ''; playerId = ''; hostId = '';
     for (const id of [...remotes.keys()]) disposeRemote(id);
     $('.disconnect').disabled = true; $('.host').disabled = false; $('.join-room').disabled = false;
     renderPlayers([]);
