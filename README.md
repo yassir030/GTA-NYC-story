@@ -1,6 +1,6 @@
 # GTA Times Square
 
-A locally run, offline-first open-world 3D driving game set in Times Square, New York. It is designed for laptop and desktop browsers and is played solo.
+An offline-first open-world 3D game set in Times Square, New York. Play solo locally or use the optional online room relay to meet friends.
 
 ![Driving down 42nd Street](screenshots/driving.jpg)
 ![Times Square at night](screenshots/times-square-night.jpg)
@@ -21,7 +21,7 @@ pnpm dev
 
 4. Open the local address printed by Vite, usually http://localhost:5173.
 
-The first `pnpm install` needs an internet connection to download the project dependencies. After that, the game itself runs from your computer: no hosted website, game account, online room or remote game server is required. Keep the project folder and its `node_modules` folder together.
+The first `pnpm install` needs an internet connection to download the project dependencies. After that, solo gameplay runs locally from your computer. Online rooms are optional and use the separate relay described below.
 
 ### Windows quick start
 
@@ -69,7 +69,7 @@ The multiplayer relay is a separate Node.js server. To run it on the same comput
 pnpm multiplayer:server
 ```
 
-The relay listens on port **3100** by default. In the game's Multiplayer panel, use `http://localhost:3100` on the same computer. For a friend on the same Wi-Fi, use your computer's LAN address, such as `http://192.168.x.x:3100`. For friends over the internet, host the relay on a public server with HTTPS and enter that HTTPS address in the panel. Set `PORT` and optionally `GAME_ORIGINS` in the server environment when hosting it. The standalone relay exposes `/health` for status checks. Solo mode does not need the relay.
+The relay listens on port **3100** by default. In the game's Multiplayer panel, use `http://localhost:3100` on the same computer. For a friend on the same Wi-Fi, use your computer's LAN address, such as `http://192.168.x.x:3100`. For friends over the internet, host the relay on a public server with HTTPS and enter that HTTPS address in the panel. Set `PORT` and optionally `GAME_ORIGINS` in the server environment when hosting it. The standalone relay exposes `/health` for status checks. Solo mode does not need the relay. The included `server/Dockerfile` can be used to run the relay in a container.
 
 ## City contacts and store
 
