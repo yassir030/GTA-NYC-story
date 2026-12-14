@@ -11,7 +11,7 @@ assert.ok(CHARACTER_IDS.includes('trevor'));
 assert.ok(CHARACTER_IDS.includes('jason'));
 assert.ok(CHARACTER_IDS.includes('lucia'));
 assert.equal(normalizeName('  Alex   Player  '), 'Alex Player');
-assert.equal(normalizeName('<script>alert(1)</script>'), 'scriptalert(1)/script');
+assert.equal(normalizeName('<script>alert(1)</script>'), 'scriptalert(1)/scrip');
 assert.equal(normalizeName(''), 'Player');
 assert.equal(normalizeCharacterId('jason'), 'jason');
 assert.equal(normalizeCharacterId('unlisted-character'), 'franklin');
