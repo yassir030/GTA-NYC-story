@@ -150,7 +150,7 @@ export function makeStoryMode(G, world) {
     $('.resume').textContent = currentIndex() >= 20 ? 'STORY COMPLETED' : active ? 'MISSION ACTIVE' : 'CONTINUE STORY';
   }
   function beginQuest(index) {
-    const item = flat[index]; if (!item || active || (index !== currentIndex() && !completed.has(index))) return;
+    const item = flat[index]; if (!item || active || world.sideJobs?.debugState?.().active || (index !== currentIndex() && !completed.has(index))) return;
     if (completed.has(index)) return;
     const q = item.data;
     const [title, description, speaker, intro, objective, category, count, seconds, requireCar, outro] = q;
