@@ -161,6 +161,7 @@ export async function create(G) {
       world.wheel.update(G.time.realDt ?? dt);   // (before the player: while it is up the mouse belongs to it)
       world.downed.update(G.time.realDt ?? dt);
       player.update(dt);
+      world.shop.constrainInterior?.();
       peds.update(dt);
       world.traffic.update(dt);
       police.update(dt);
@@ -205,7 +206,7 @@ export async function create(G) {
         traffic: world.traffic.cars.map((v) => ({ x: +v.pos.x.toFixed(1), z: +v.pos.z.toFixed(1) })),
         officers: police.officers.length, peds: peds.peds.filter((p) => p.alive).length,
         missions: world.missions.debugState(), story: world.story.debugState(),
-        economy: world.economy.debugState(), contacts: world.npcs.debugState(), shopOpen: world.shop.isOpen,
+        economy: world.economy.debugState(), contacts: world.npcs.debugState(), shopOpen: world.shop.isOpen, shop: world.shop.debugState(),
         wardrobe: world.wardrobe.debugState(), activities: world.activities.debugState(),
         multiplayer: world.multiplayer.debugState(),
         placeholders: { vehicles: !!G.vehicles.isPlaceholder, characters: !!G.characters.isPlaceholder },
