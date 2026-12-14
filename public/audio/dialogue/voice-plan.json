@@ -2,8 +2,8 @@
   "version": 1,
   "provider": "ElevenLabs",
   "model_id": "eleven_flash_v2_5",
-  "status": "generated_pending_asset_sync",
-  "note": "All 12 final NPC dialogue clips have been generated. The game expects local MP3 files under public/audio/dialogue; the asset sync workflow downloads, validates and commits those files before the final release. No ElevenLabs API key is used at runtime.",
+  "status": "generated_not_imported",
+  "note": "All 12 final NPC dialogue clips have been generated in ElevenLabs. The MP3 files have not yet been transferred into this repository, so the local manifest remains empty and NPC playback stays silent until the audio files are imported. The game never calls ElevenLabs at runtime.",
   "voices": {
     "maya": {
       "name": "Riley - Natural & Conversational",
