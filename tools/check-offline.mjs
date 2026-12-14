@@ -15,6 +15,8 @@ const wardrobeSource = read('src/game/wardrobe.js');
 const activitiesSource = read('src/game/activities.js');
 const dialogueAudioSource = read('src/game/dialogue-audio.js');
 const dialogueManifest = JSON.parse(read('public/audio/dialogue/manifest.json'));
+const multiplayerClient = read('src/game/multiplayer.js');
+const multiplayerServer = read('server/multiplayer-server.js');
 const packageJson = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/deploy-pages.yml');
 
@@ -28,7 +30,14 @@ assert.equal((missionBoard.match(/mode: 'coop'/g) || []).length, 0, 'Co-op missi
 assert.match(missionBoard, /SOLO MISSIONS/);
 assert.match(missionBoard, /MISSION COMPLETE/);
 assert.match(missionBoard, /markedPos\(\)/);
-assert.doesNotMatch(game, /makeMultiplayer|multiplayer\.update|multiplayer\.js/);
+assert.match(game, /makeMultiplayer\(G, world\)/);
+assert.match(game, /world\.multiplayer\.update\(dt\)/);
+assert.match(game, /world\.multiplayer\.blocksGame/);
+assert.match(multiplayerClient, /room:create/);
+assert.match(multiplayerClient, /room:join/);
+assert.match(multiplayerClient, /player:update/);
+assert.match(multiplayerServer, /ROOM_SIZE_LIMIT = 8/);
+assert.match(multiplayerServer, /room:player-update/);
 assert.match(game, /makeMissionBoard\(G, world\)/);
 assert.match(game, /makeSaveState\(G, world\)/);
 assert.match(game, /makeEconomy\(G, world\)/);
@@ -88,4 +97,4 @@ assert.equal(packageJson.scripts['test:offline'], 'node tools/check-offline.mjs'
 assert.doesNotMatch(workflow, /deploy-pages|upload-pages-artifact|configure-pages/);
 assert.match(workflow, /pnpm test:offline/);
 
-console.log('Offline checks passed: solo missions, autosaves, NPC contacts, store, wallet, wardrobe, activities, local dialogue audio wiring and phone controller.');
+console.log('Game checks passed: solo missions, autosaves, NPCs, store, wardrobe, activities, local voices, phone controller and multiplayer room integration.');
