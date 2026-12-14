@@ -73,7 +73,7 @@ The relay listens on port **3100** by default. In the game's Multiplayer panel, 
 
 ## City contacts and store
 
-Walk up to a named contact and press **E** to talk. The first contacts are Maya, Elliot, Dante and Lena. Visit the Times Square storefront and press **E** to open the store. Purchases, wallet balance and conversations are included in the local save. Press **C** to equip owned clothing and accessories; equipped items are saved with your progress.
+Walk up to a named contact and press **E** to talk. The first contacts are Maya, Elliot, Dante and Lena. Visit the NVIDIA storefront in Times Square and press **E** to enter the 3D shop. Walk to the checkout counter and press **E** to browse; return to the entrance and press **E** to leave. The shop interior, wallet balance, purchases and conversations are saved locally. Press **C** to equip owned clothing and accessories; equipped items are saved with your progress.
 
 Complete story missions and solo contracts to receive wallet rewards. Press **M** or choose **ACTIVITIES** to start a Photo Walk, Courier Loop or City Explorer challenge. Activities can be replayed for extra cash.
 
