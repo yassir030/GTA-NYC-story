@@ -135,7 +135,7 @@ export function makeNpcSystem(G, world) {
       $('.job-title').textContent = offer.title + ' · $' + offer.reward.toLocaleString();
       $('.job-description').textContent = offer.description + '  ' + offer.category + ' · ' + offer.stops + ' stops';
     }
-    $('.next').textContent = lineIndex >= activeLines.length - 1 ? 'FINISH' : 'CONTINUE';
+    $('.next').textContent = 'FINISH';
   }
   function begin(contact) {
     active = contact;
