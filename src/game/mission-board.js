@@ -162,7 +162,7 @@ export function makeMissionBoard(G, world) {
       earned += old.contract.reward; completed.add(old.contract.id);
       world.hud.banner('MISSION COMPLETE', '+$' + old.contract.reward.toLocaleString() + ' · ' + old.contract.title, 5);
     } else world.hud.banner('MISSION FAILED', old.contract.title + ' · time expired', 4);
-    G.events.emit('mission', { phase: success ? 'contract-complete' : 'contract-failed', id: old.contract.id, mode: 'solo' });
+    G.events.emit('mission', { phase: success ? 'contract-complete' : 'contract-failed', id: old.contract.id, mode: 'solo', reward: success ? old.contract.reward : 0 });
     world.save?.save(false);
     render();
   }
