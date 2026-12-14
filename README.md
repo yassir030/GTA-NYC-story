@@ -35,6 +35,7 @@ Double-click `start-local.bat`. It installs dependencies only if they are missin
 | Shift | Sprint | |
 | Space | Jump | Handbrake |
 | F | Get in / out | |
+| E | Talk to a city contact / enter the store | |
 | Mouse | Look, left click to fire, right click to aim | Look around |
 | R | Reload | |
 | Q (hold) | Weapon wheel | |
@@ -55,6 +56,12 @@ The phone controller is optional. It connects directly to the local development 
 4. Scan the QR code with your phone and open the local controller page.
 
 The first time, your phone may show a certificate warning because the local controller uses a self-signed HTTPS certificate. The tilt controls need this secure local page. Keep the terminal running while you use the phone controller.
+
+## City contacts and store
+
+Walk up to a named contact and press **E** to talk. The first contacts are Maya, Elliot, Dante and Lena. Visit the Times Square storefront and press **E** to open the store. Purchases, wallet balance and conversations are included in the local save.
+
+Complete story missions and solo contracts to receive wallet rewards. The store currently sells clothing and accessories; the next customization step will connect owned items to the player appearance.
 
 ## Story Mode
 
@@ -77,12 +84,12 @@ Open **MISSIONS** in the game. There are 12 solo contracts:
 - Night Shift
 - Times Square Grand Tour
 
-Follow the amber marker and radar. Longer routes have multiple checkpoints. Some missions require a car; others must be completed on foot. Complete the route before the countdown expires to earn session-only cash. Solo contract progress, active route checkpoints and rewards are now saved locally and restored when you reopen the game.
+Follow the amber marker and radar. Longer routes have multiple checkpoints. Some missions require a car; others must be completed on foot. Complete the route before the countdown expires to earn cash for your wallet. Solo contract progress, active route checkpoints and rewards are saved locally and restored when you reopen the game.
 
 ## Save system and checkpoints\n\nThe **SAVE / CHECKPOINTS** panel automatically saves your current position every few seconds and when the game is closed. It keeps a short history of previous locations, lets you restore an earlier checkpoint, and saves story progress, active mission routes, checkpoint number, remaining time and earned rewards on this device. A restored car location loads you back on foot at the same saved spot. Browser storage is local to that browser/app installation; clearing site data or uninstalling the app can remove these saves.\n\n## Offline notes
 
 - Gameplay, the city, missions, graphics and audio are served from local project files.
-- There is no online multiplayer, PeerJS connection, hosted game website, account or cloud save.
+- The current build is still solo/offline; online multiplayer is a separate upcoming implementation phase, not an active feature.
 - GitHub Actions only runs the build and offline checks. It does not publish or host the game.
 - The optional phone controller uses your local Wi-Fi only.
 - Browser support and locally installed dependencies are required; the browser is not expected to fetch game code from the internet.
