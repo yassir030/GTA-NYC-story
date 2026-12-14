@@ -180,7 +180,7 @@ export function makeNpcSystem(G, world) {
     const next = { x: current.x + dx / length * step, z: current.z + dz / length * step };
     G.collision.resolveCircle?.(next, 0.34, { y: G.groundY(next.x, next.z), height: 1.8 });
     const moved = distance(next, current);
-    if (!isWalkable(next) || moved < 0.06) {
+    if (!isWalkable(next) || moved < 0.001) {
       contact.routeIndex = (contact.routeIndex + 1) % contact.route.length;
       contact.waitLeft = 0.6;
       char.setMotion?.({ speed: 0, strafe: 0, aiming: false, pitch: 0 });
