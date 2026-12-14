@@ -11,6 +11,7 @@ export const BINDINGS = [
   { id: 'jump', group: 'On foot', keys: ['Space'], pad: ['X'], label: 'Jump (a hop standing, a leap on the move)', where: 'player.js' },
   { id: 'enter', group: 'On foot', keys: ['KeyF'], pad: ['Y'], label: 'Get in a car, by the door', where: 'player.js' },
   { id: 'interact', group: 'On foot', keys: ['KeyE'], label: 'Talk to people or enter a shop', where: 'npc-system.js / shop.js' },
+  { id: 'wardrobe', group: 'On foot', keys: ['KeyC'], label: 'Open your wardrobe', where: 'wardrobe.js' },
   { id: 'throttle', group: 'In a car', keys: ['KeyW'], pad: ['RT'], label: 'Accelerate', where: 'player.js' },
   { id: 'brake', group: 'In a car', keys: ['KeyS'], pad: ['LT'], label: 'Brake, then reverse', where: 'player.js' },
   { id: 'steer', group: 'In a car', keys: ['KeyA', 'KeyD'], pad: ['LStick'], label: 'Steer (on a phone: tilt it like a wheel)', where: 'player.js' },
@@ -34,6 +35,7 @@ export const BINDINGS = [
   { id: 'adjust', group: 'Game', keys: ['ArrowLeft', 'ArrowRight'], pad: ['Left', 'Right', 'LB', 'RB'], label: 'In this menu: change the chosen setting (hour, weather, on or off); otherwise switch tabs (A / D always do, LB / RB on a controller)', where: 'pause.js' },
   { id: 'zoom', group: 'Game', keys: ['Equal', 'Minus'], pad: ['RT', 'LT'], label: 'Pause map: zoom in or out', where: 'pause.js' },
   { id: 'rain', group: 'Game', keys: ['KeyY'], label: 'Rain on or off', where: 'rain.js' },
+  { id: 'activities', group: 'Game', keys: ['KeyM'], label: 'Open city activities', where: 'activities.js' },
   { id: 'phone', group: 'Game', keys: ['KeyK'], label: 'Phone controller: show the QR code that connects a phone', where: 'phone/link.js' },
 ];
 const BY = Object.fromEntries(BINDINGS.map((b) => [b.id, b]));
