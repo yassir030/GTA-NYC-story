@@ -20,6 +20,7 @@ const wardrobeSource = read('src/game/wardrobe.js');
 const activitiesSource = read('src/game/activities.js');
 const dialogueAudioSource = read('src/game/dialogue-audio.js');
 const dialogueManifest = JSON.parse(read('public/audio/dialogue/manifest.json'));
+const dialogueVoicePlan = JSON.parse(read('public/audio/dialogue/voice-plan.json'));
 const sideJobsSource = read('src/game/side-jobs.js');
 const multiplayerClient = read('src/game/multiplayer.js');
 const multiplayerServer = read('server/multiplayer-server.js');
@@ -109,6 +110,16 @@ assert.match(activitiesSource, /City Explorer/);
 assert.match(dialogueAudioSource, /audio\/dialogue\/manifest\.json/);
 assert.equal(dialogueManifest.version, 1);
 assert.deepEqual(dialogueManifest.clips, {}, 'No ElevenLabs audio should be generated without explicit approval');
+assert.equal(dialogueVoicePlan.status, 'planned_not_generated');
+assert.equal(dialogueVoicePlan.model_id, 'eleven_flash_v2_5');
+assert.equal(dialogueVoicePlan.clips.length, 12, 'Each named NPC should have three conversation voice clips planned');
+assert.deepEqual(dialogueVoicePlan.clips.map((clip) => clip.id), [
+  'maya-1','maya-2','maya-3','elliot-1','elliot-2','elliot-3',
+  'dante-1','dante-2','dante-3','lena-1','lena-2','lena-3',
+]);
+assert.ok(dialogueVoicePlan.clips.every((clip) => dialogueVoicePlan.voices[clip.voice]?.voice_id));
+assert.match(npcsSource, /activeAudioId = contact\.id \+ '\-' \+ \(conversationIndex \+ 1\)/);
+assert.match(npcsSource, /activeLines\.join\(' '\)/);
 assert.match(economySource, /STORE_CATALOG/);
 assert.match(npcsSource, /CITY CONTACT/);
 assert.match(npcsSource, /updateContact\(contact, dt\)/);
@@ -184,4 +195,4 @@ assert.equal(packageJson.scripts['test:offline'], 'node tools/check-offline.mjs'
 assert.doesNotMatch(workflow, /deploy-pages|upload-pages-artifact|configure-pages/);
 assert.match(workflow, /pnpm test:offline/);
 
-console.log('Game checks passed: solo campaign, NPC patrols/trust/side jobs, enterable store, wallet, wardrobe, activities, autosaves, local voices, phone controller and multiplayer rooms.');
+console.log('Game checks passed: solo campaign, NPC patrols/trust/side jobs, planned ElevenLabs voice clips, enterable store, wallet, wardrobe, activities, autosaves, phone controller and multiplayer rooms.');
