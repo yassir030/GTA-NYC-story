@@ -161,8 +161,10 @@ export function createMultiplayerServer(options = {}) {
       if (!player) return;
       const state = normalizePlayerState(payload);
       if (!state) return;
+      const characterChanged = player.characterId !== state.characterId;
       Object.assign(player, state, { updatedAt: now });
       socket.volatile.to(code).emit('room:player-update', { player: { ...player } });
+      if (characterChanged) io.to(code).emit('room:players', { code, hostId: room.hostId, players: publicPlayers(room) });
     });
 
     socket.on('room:leave', (callback) => {
