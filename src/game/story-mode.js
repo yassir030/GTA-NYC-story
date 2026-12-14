@@ -172,7 +172,7 @@ export function makeStoryMode(G, world) {
     if (success) {
       completed.add(old.index); earned += old.reward; save(); world.save?.save(false);
       world.hud.banner('STORY MISSION COMPLETE', '+$' + old.reward.toLocaleString() + ' · ' + old.title, 5);
-      G.events.emit('mission', { phase: 'story-complete', id: 'story-' + old.index, mode: 'solo' });
+      G.events.emit('mission', { phase: 'story-complete', id: 'story-' + old.index, mode: 'solo', reward: old.reward });
       render();
       say(old.speaker, old.outro + (old.index === 19 ? ' Campaign progress is saved on this computer.' : ' Your next story mission is now unlocked.'), () => { render(); });
     } else {
