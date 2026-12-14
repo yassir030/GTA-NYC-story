@@ -83,7 +83,7 @@ Complete story missions and solo contracts to receive wallet rewards. Press **M*
 
 ## Character voices
 
-The game can play pre-generated local dialogue clips from `public/audio/dialogue/manifest.json`. Playback is ready, but the manifest is currently empty: no ElevenLabs audio has been generated or added yet. The game does not call ElevenLabs at runtime or expose an API key.
+The game can play pre-generated local dialogue clips from `public/audio/dialogue/manifest.json`. Twelve English NPC conversation clips are specified in `public/audio/dialogue/voice-plan.json`, using four selected American English voices. The current estimate is 1,988 credits (about US$19.88) with ElevenLabs Flash. The manifest is intentionally empty until the audio is generated and added. The game does not call ElevenLabs at runtime or expose an API key.
 
 ## Story Mode
 

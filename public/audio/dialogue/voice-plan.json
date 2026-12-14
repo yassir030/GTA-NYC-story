@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "provider": "ElevenLabs",
+  "model_id": "eleven_flash_v2_5",
+  "status": "planned_not_generated",
+  "note": "Voice assignments and dialogue text only. Audio clips are not present and no generation credits have been spent. The estimate is not a charge and may vary.",
+  "voices": {
+    "maya": {
+      "name": "Riley - Natural & Conversational",
+      "voice_id": "kXsOSDWolD7e9l1Z0sbH",
+      "description": "Young American English female voice with natural conversational delivery."
+    },
+    "elliot": {
+      "name": "Cole - Calm, conversational",
+      "voice_id": "p4obTiHKLtDPScKL6P2f",
+      "description": "Young American English male voice, calm and natural."
+    },
+    "dante": {
+      "name": "Mark - American, Natural, Conversational",
+      "voice_id": "dI86NuM8tNJHpz7JnltZ",
+      "description": "Middle-aged American English male voice, warm and friendly."
+    },
+    "lena": {
+      "name": "Christina - Natural Conversational American Female Narrator",
+      "voice_id": "X03mvPuTfprif8QBAVeJ",
+      "description": "Middle-aged American English female voice, clear and conversational."
+    }
+  },
+  "clips": [
+    {
+      "id": "maya-1",
+      "speaker": "Maya",
+      "voice": "maya",
+      "file": "/audio/dialogue/maya-1.mp3",
+      "text": "Hey, you must be the new face around here. Times Square looks busy, but the people who work here know each other. I help the local shops share information and keep the neighbourhood connected. Have a look around, meet people and remember: the city is more than its billboards.",
+      "voice_id": "kXsOSDWolD7e9l1Z0sbH"
+    },
+    {
+      "id": "maya-2",
+      "speaker": "Maya",
+      "voice": "maya",
+      "file": "/audio/dialogue/maya-2.mp3",
+      "text": "Good to see you again. There are plenty of people in this city who could use a reliable helper. Keep exploring. I will let you know when the neighbourhood needs you.",
+      "voice_id": "kXsOSDWolD7e9l1Z0sbH"
+    },
+    {
+      "id": "maya-3",
+      "speaker": "Maya",
+      "voice": "maya",
+      "file": "/audio/dialogue/maya-3.mp3",
+      "text": "You have become a familiar face around here. People notice when someone takes time to help. I am putting together more neighbourhood projects. Keep your eyes open for the next one.",
+      "voice_id": "kXsOSDWolD7e9l1Z0sbH"
+    },
+    {
+      "id": "elliot-1",
+      "speaker": "Elliot",
+      "voice": "elliot",
+      "file": "/audio/dialogue/elliot-1.mp3",
+      "text": "I take photos of the streets before the light changes. Every block has its own story. The riverfront is worth a visit too. You can get a completely different view of the skyline there. Come back when you have explored a little more.",
+      "voice_id": "p4obTiHKLtDPScKL6P2f"
+    },
+    {
+      "id": "elliot-2",
+      "speaker": "Elliot",
+      "voice": "elliot",
+      "file": "/audio/dialogue/elliot-2.mp3",
+      "text": "I am still collecting stories and photos. The city never stays the same for long.",
+      "voice_id": "p4obTiHKLtDPScKL6P2f"
+    },
+    {
+      "id": "elliot-3",
+      "speaker": "Elliot",
+      "voice": "elliot",
+      "file": "/audio/dialogue/elliot-3.mp3",
+      "text": "I have started building a little archive of the city. Your visits helped me find some great viewpoints. There is always another story around the next corner.",
+      "voice_id": "p4obTiHKLtDPScKL6P2f"
+    },
+    {
+      "id": "dante-1",
+      "speaker": "Dante",
+      "voice": "dante",
+      "file": "/audio/dialogue/dante-1.mp3",
+      "text": "Welcome to the neighbourhood. I run a small workshop and know these streets better than most. Take care of your car, and do not forget to save your progress before a long trip. When the garage systems arrive, I will have more work for you.",
+      "voice_id": "dI86NuM8tNJHpz7JnltZ"
+    },
+    {
+      "id": "dante-2",
+      "speaker": "Dante",
+      "voice": "dante",
+      "file": "/audio/dialogue/dante-2.mp3",
+      "text": "The workshop is here whenever you need a hand with your next city project.",
+      "voice_id": "dI86NuM8tNJHpz7JnltZ"
+    },
+    {
+      "id": "dante-3",
+      "speaker": "Dante",
+      "voice": "dante",
+      "file": "/audio/dialogue/dante-3.mp3",
+      "text": "I have been keeping an eye on the traffic and the usual routes. I can help you plan a smoother trip. Drop by again when you want to talk cars.",
+      "voice_id": "dI86NuM8tNJHpz7JnltZ"
+    },
+    {
+      "id": "lena-1",
+      "speaker": "Lena",
+      "voice": "lena",
+      "file": "/audio/dialogue/lena-1.mp3",
+      "text": "I keep records for a few of the independent shops. Good organisation makes a big difference. You can earn money by finishing story missions and solo contracts, then spend it at the store. Keep an eye on your wallet.",
+      "voice_id": "X03mvPuTfprif8QBAVeJ"
+    },
+    {
+      "id": "lena-2",
+      "speaker": "Lena",
+      "voice": "lena",
+      "file": "/audio/dialogue/lena-2.mp3",
+      "text": "Everything is written down and accounted for. That is how I like it.",
+      "voice_id": "X03mvPuTfprif8QBAVeJ"
+    },
+    {
+      "id": "lena-3",
+      "speaker": "Lena",
+      "voice": "lena",
+      "file": "/audio/dialogue/lena-3.mp3",
+      "text": "You have been careful with your purchases. I appreciate that. I am keeping a record of the neighbourhood projects too. It is good to see things moving forward.",
+      "voice_id": "X03mvPuTfprif8QBAVeJ"
+    }
+  ],
+  "estimate": {
+    "credits": 1988,
+    "price_usd": 19.88,
+    "model_id": "eleven_flash_v2_5",
+    "clip_count": 12,
+    "estimate_only": true
+  }
+}
