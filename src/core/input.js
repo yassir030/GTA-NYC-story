@@ -86,7 +86,12 @@ export function makeInput(canvas, opts = {}) {
     // the phone: live while its packets keep coming. Its sticks and triggers stand in when the controller's are at rest
     // (its dead zones are taken out on the phone); its buttons are added to the controller's.
     pad.phone = performance.now() - remote.at < REMOTE.STALE;
-    if (!pad.phone && remote.used) { remote.held.clear(); remote.taps.clear(); remote.lx = remote.ly = remote.rx = remote.ry = remote.lt = remote.rt = 0; remote.look.length = 0; remote.wheel = null; remote.used = false; }
+    if (!pad.phone && remote.used) {
+      const previousKind = remote.kind;
+      remote.held.clear(); remote.taps.clear(); remote.lx = remote.ly = remote.rx = remote.ry = remote.lt = remote.rt = 0;
+      remote.look.length = 0; remote.wheel = null; remote.used = false; remote.kind = 'phone';
+      if (source === previousKind) source = 'keys';
+    }
     if (pad.phone) {
       const idle = !(padHeld.size || pad.lmag || pad.rmag || pad.lt || pad.rt);
       let touched = remote.held.size > 0 || remote.taps.size > 0;
