@@ -11,6 +11,7 @@ export const STORE_CATALOG = Object.freeze([
 
 const ITEM_IDS = new Set(STORE_CATALOG.map((item) => item.id));
 const clampCash = (value) => Math.max(0, Math.min(999999999, Math.floor(Number(value) || 0)));
+const clampTransaction = (value) => Math.max(-999999999, Math.min(999999999, Math.trunc(Number(value) || 0)));
 const uniqueItems = (items) => [...new Set((Array.isArray(items) ? items : []).filter((id) => ITEM_IDS.has(id)))];
 
 export function makeEconomy(G, world, initial = null) {
@@ -30,7 +31,7 @@ export function makeEconomy(G, world, initial = null) {
       transactions: Array.isArray(saved.transactions)
         ? saved.transactions.slice(-30).filter((entry) => entry && typeof entry.label === 'string').map((entry) => ({
           label: entry.label.slice(0, 80),
-          amount: clampCash(entry.amount),
+          amount: clampTransaction(entry.amount),
           at: Number(entry.at) || 0,
         }))
         : [],
@@ -51,7 +52,7 @@ export function makeEconomy(G, world, initial = null) {
     if (wallet) wallet.textContent = 'WALLET  $' + state.cash.toLocaleString();
   }
   function record(label, amount) {
-    state.transactions.push({ label: String(label || 'Transaction').slice(0, 80), amount: clampCash(amount), at: Date.now() });
+    state.transactions.push({ label: String(label || 'Transaction').slice(0, 80), amount: clampTransaction(amount), at: Date.now() });
     state.transactions = state.transactions.slice(-30);
     refresh();
   }
