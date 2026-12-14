@@ -5,9 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sourcePath = resolve(root, 'tools/dialogue-audio-sources.json');
-const publicAudioDir = resolve(root, 'public/audio/dialogue');
-const manifestPath = resolve(publicAudioDir, 'manifest.json');
-const planPath = resolve(publicAudioDir, 'voice-plan.json');
+const manifestPath = resolve(root, 'public/audio/dialogue/manifest.json');
+const planPath = resolve(root, 'public/audio/dialogue/voice-plan.json');
 const markerPath = resolve(root, '.voice-assets-synced');
 
 const plan = JSON.parse(readFileSync(planPath, 'utf8'));
@@ -18,7 +17,7 @@ async function validateExistingAssets() {
   assert.equal(manifest.version, 1, 'Dialogue manifest version must be 1');
   for (const clip of plan.clips) {
     assert.equal(manifest.clips?.[clip.id], clip.file, 'Missing manifest entry for ' + clip.id);
-    const path = resolve(root, 'public' + clip.file);
+    const path = resolve(root, 'public', clip.file.replace(/^\/+/, ''));
     assert.ok(existsSync(path), 'Missing committed audio file: ' + clip.file);
     assert.ok(statSync(path).size > 512, 'Audio file is empty or truncated: ' + clip.file);
   }
@@ -43,14 +42,14 @@ if (!existsSync(sourcePath)) {
     const isId3 = bytes.length >= 3 && bytes.subarray(0, 3).toString('ascii') === 'ID3';
     const isMpegFrame = bytes.length >= 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
     if (!isId3 && !isMpegFrame) throw new Error('Downloaded file is not a recognizable MP3: ' + clip.id);
-    const relative = clip.file.replace(/^\\/+/, '');
+    const relative = clip.file.replace(/^\/+/, '');
     const destination = resolve(root, 'public', relative);
     writeFileSync(destination, bytes);
     manifest.clips[clip.id] = clip.file;
     console.log(clip.id + ': ' + bytes.length + ' bytes');
   }
 
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\\n');
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
   const currentPlan = JSON.parse(readFileSync(planPath, 'utf8'));
   const byId = Object.fromEntries(sources.clips.map((clip) => [clip.id, clip]));
   currentPlan.clips = currentPlan.clips.map((clip) => {
@@ -73,9 +72,9 @@ if (!existsSync(sourcePath)) {
   currentPlan.credit_limit = sources.billing.credit_limit;
   currentPlan.credits_remaining = sources.billing.credits_remaining;
   currentPlan.generated_at = '2026-12-14';
-  writeFileSync(planPath, JSON.stringify(currentPlan, null, 2) + '\\n');
+  writeFileSync(planPath, JSON.stringify(currentPlan, null, 2) + '\n');
 
   unlinkSync(sourcePath);
-  writeFileSync(markerPath, 'downloaded\\n');
+  writeFileSync(markerPath, 'downloaded\n');
   console.log('Downloaded and registered all generated NPC dialogue clips.');
 }
