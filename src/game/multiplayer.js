@@ -186,7 +186,12 @@ export function makeMultiplayer(G, world) {
 
   function applyRemote(remote, player, dt) {
     remote.name = player.name || remote.name;
-    remote.characterId = player.characterId || remote.characterId;
+    const preset = getCharacterPreset(player.characterId || remote.characterId);
+    if (remote.characterId !== preset.id && remote.char.kind === 'ped' && preset.model === 'ped') {
+      remote.char.setVariant?.(preset.variant);
+      remote.char.characterId = preset.id;
+      remote.characterId = preset.id;
+    }
     remote.target = {
       x: Number(player.x) || 0, y: Number(player.y) || 0, z: Number(player.z) || 0,
       yaw: Number(player.yaw) || 0, mode: player.mode === 'car' ? 'car' : 'foot',
