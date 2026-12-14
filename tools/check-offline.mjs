@@ -68,6 +68,13 @@ assert.deepEqual(dialogueManifest.clips, {}, 'No ElevenLabs audio should be gene
 assert.match(economySource, /STORE_CATALOG/);
 assert.match(npcsSource, /CITY CONTACT/);
 assert.match(shopSource, /TIMES SQUARE STORE/);
+assert.match(shopSource, /G\.world\?\.landmarks\?\.nvidia/);
+assert.match(shopSource, /store the existing building collider/);
+assert.match(shopSource, /constrainInterior\(\)/);
+assert.match(shopSource, /store:entered/);
+assert.match(saveState, /data\.shop = world\.shop/);
+assert.match(saveState, /world\.shop\?\.restore/);
+assert.match(game, /world\.shop\.constrainInterior/);
 assert.match(missionBoard, /reward: success \? old\.contract\.reward : 0/);
 assert.match(story, /reward: old\.reward/);
 
