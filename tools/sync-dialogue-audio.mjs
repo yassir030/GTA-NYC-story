@@ -36,7 +36,7 @@ if (!existsSync(sourcePath)) {
   for (const clip of sources.clips) {
     assert.ok(clip.url.startsWith('https://elevenlabsusercontent.com/'), 'Unexpected audio host for ' + clip.id);
     const response = await fetch(clip.url, { redirect: 'follow' });
-    if (!response.ok) throw new Error('Download failed for ' + clip.id + ': HTTP ' + response.status);
+    if (!response.ok) { const details = (await response.text()).slice(0, 1000); throw new Error('Download failed for ' + clip.id + ': HTTP ' + response.status + ' — ' + details); }
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.length <= 512) throw new Error('Downloaded audio is empty or truncated: ' + clip.id);
     const isId3 = bytes.length >= 3 && bytes.subarray(0, 3).toString('ascii') === 'ID3';
