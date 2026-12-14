@@ -39,6 +39,26 @@ const CONTACTS = [
 ];
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const BLOCKED_SURFACES = new Set(['road', 'lot', 'water']);
+
+export function createPatrolRoute(home, id, surfaceAt = () => 'sidewalk', resolvePoint = (point) => point) {
+  const patterns = [
+    [[2.5, 0], [2.5, 2.0], [0, 2.0], [-2.5, 2.0], [-2.5, 0], [0, -2.0]],
+    [[0, 2.5], [2.0, 2.5], [2.0, 0], [2.0, -2.5], [0, -2.5], [-2.0, 0]],
+    [[-2.5, 0], [-2.5, -2.0], [0, -2.0], [2.5, -2.0], [2.5, 0], [0, 2.0]],
+    [[0, -2.5], [-2.0, -2.5], [-2.0, 0], [-2.0, 2.5], [0, 2.5], [2.0, 0]],
+  ];
+  const seed = [...String(id)].reduce((value, char) => value + char.charCodeAt(0), 0);
+  const route = [];
+  for (const [ox, oz] of patterns[seed % patterns.length]) {
+    const candidate = resolvePoint({ x: home.x + ox, z: home.z + oz });
+    if (!candidate || !Number.isFinite(candidate.x) || !Number.isFinite(candidate.z)) continue;
+    if (BLOCKED_SURFACES.has(surfaceAt(candidate.x, candidate.z))) continue;
+    if (distance(candidate, home) < 0.75 || route.some((entry) => distance(entry, candidate) < 0.9)) continue;
+    route.push({ x: candidate.x, z: candidate.z });
+  }
+  return route.length >= 2 ? route : [{ x: home.x, z: home.z }];
+}
 
 function contactPosition(G, placement) {
   const a = G.level.anchors || {};
@@ -124,29 +144,16 @@ export function makeNpcSystem(G, world) {
     world.save?.save(false);
   });
 
-  function isWalkable(point) {
-    const surface = G.surfaceAt?.(point.x, point.z);
-    if (surface === 'road' || surface === 'lot') return false;
-    return true;
-  }
-
-  function makeRoute(home, id) {
-    const patterns = [
-      [[2.0, 0], [2.0, 1.8], [0, 1.8], [-2.0, 1.8], [-2.0, 0], [0, -1.8]],
-      [[0, 2.0], [1.8, 2.0], [1.8, 0], [1.8, -2.0], [0, -2.0], [-1.8, 0]],
-      [[-2.0, 0], [-2.0, -1.8], [0, -1.8], [2.0, -1.8], [2.0, 0], [0, 1.8]],
-      [[0, -2.0], [-1.8, -2.0], [-1.8, 0], [-1.8, 2.0], [0, 2.0], [1.8, 0]],
-    ];
-    const seed = [...id].reduce((value, char) => value + char.charCodeAt(0), 0);
-    const route = [];
-    for (const [ox, oz] of patterns[seed % patterns.length]) {
-      const point = { x: home.x + ox, z: home.z + oz };
+  const isWalkable = (point) => !BLOCKED_SURFACES.has(G.surfaceAt?.(point.x, point.z));
+  const makeRoute = (home, id) => createPatrolRoute(
+    home,
+    id,
+    (x, z) => G.surfaceAt?.(x, z),
+    (point) => {
       G.collision.resolveCircle?.(point, 0.36, { y: G.groundY(point.x, point.z), height: 1.8 });
-      if (!isWalkable(point) || distance(point, home) < 0.75 || route.some((entry) => distance(entry, point) < 0.9)) continue;
-      route.push({ x: point.x, z: point.z });
-    }
-    return route.length >= 2 ? route : [{ x: home.x, z: home.z }];
-  }
+      return point;
+    },
+  );
 
   function updateContact(contact, dt) {
     const char = contact.char;
@@ -176,7 +183,7 @@ export function makeNpcSystem(G, world) {
       contact.behaviour = 'waiting';
       return;
     }
-    const step = Math.min(length, contact.walkSpeed * Math.max(0, dt));
+    const step = Math.min(length, contact.walkSpeed * Math.min(0.05, Math.max(0, Number(dt) || 0)));
     const next = { x: current.x + dx / length * step, z: current.z + dz / length * step };
     G.collision.resolveCircle?.(next, 0.34, { y: G.groundY(next.x, next.z), height: 1.8 });
     const moved = distance(next, current);
@@ -219,8 +226,8 @@ export function makeNpcSystem(G, world) {
     get blocksGame() { return root.classList.contains('open'); },
     get contacts() { return contacts; },
     update(dt = 0) {
-      if (this.blocksGame || world.shop?.isOpen || world.wardrobe?.blocksGame || world.activities?.blocksGame || world.multiplayer?.blocksGame) {
-        if (G.input.pressed('Escape')) close();
+      if (this.blocksGame || world.shop?.isOpen || world.wardrobe?.blocksGame || world.activities?.blocksGame || world.multiplayer?.blocksGame || world.mission?.phase === 'title') {
+        if (this.blocksGame && G.input.pressed('Escape')) close();
         return;
       }
       for (const contact of contacts) updateContact(contact, dt);
@@ -276,6 +283,8 @@ export function makeNpcSystem(G, world) {
         contacts: contacts.length,
         talks: { ...talks }, relationships: { ...relationships },
         behaviours: Object.fromEntries(contacts.map((contact) => [contact.id, contact.behaviour])),
+        patrolPoints: Object.fromEntries(contacts.map((contact) => [contact.id, contact.route.length])),
+
       };
     },
   };
