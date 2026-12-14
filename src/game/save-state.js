@@ -4,7 +4,7 @@ const HISTORY_LIMIT = 12;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export function makeSaveState(G, world) {
-  let data = { version: 1, current: null, history: [], story: null, missions: null, savedAt: null };
+  let data = { version: 1, current: null, history: [], story: null, missions: null, economy: null, npcs: null, savedAt: null };
   let elapsed = 0;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -44,6 +44,8 @@ export function makeSaveState(G, world) {
     data.current = here;
     data.story = world.story?.serialize?.() ?? data.story;
     data.missions = world.missions?.serialize?.() ?? data.missions;
+    data.economy = world.economy?.serialize?.() ?? data.economy;
+    data.npcs = world.npcs?.serialize?.() ?? data.npcs;
     data.savedAt = Date.now();
     return data;
   }
@@ -64,6 +66,8 @@ export function makeSaveState(G, world) {
     restorePosition(data.current);
     if (data.story) world.story?.restore?.(data.story);
     if (data.missions) world.missions?.restore?.(data.missions);
+    if (data.economy) world.economy?.restore?.(data.economy);
+    if (data.npcs) world.npcs?.restore?.(data.npcs);
     world.hud.toast('Save loaded · welcome back');
     return true;
   }
