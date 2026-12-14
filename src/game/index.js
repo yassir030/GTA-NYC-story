@@ -17,6 +17,9 @@ import { makeSaveState } from './save-state.js';
 import { makeEconomy } from './economy.js';
 import { makeNpcSystem } from './npc-system.js';
 import { makeShop } from './shop.js';
+import { makeWardrobe } from './wardrobe.js';
+import { makeActivities } from './activities.js';
+import { makeDialogueAudio } from './dialogue-audio.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -71,8 +74,11 @@ export async function create(G) {
   world.downed = makeDowned(G, world);
   world.peds = makePeds(G, world);
   world.economy = makeEconomy(G, world);
+  world.dialogueAudio = makeDialogueAudio();
   world.npcs = makeNpcSystem(G, world);
   world.shop = makeShop(G, world);
+  world.wardrobe = makeWardrobe(G, world);
+  world.activities = makeActivities(G, world);
   world.pause = makePause(G, world);
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
   world.missions = makeMissionBoard(G, world);
@@ -137,10 +143,12 @@ export async function create(G) {
     start: begin,
     update(dt) {
       // Modal conversations and shop screens pause gameplay timers without opening the pause menu.
-      const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame;
+      const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame;
       world.shop.update(dt);
       world.npcs.update(dt);
-      if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame) return;
+      world.wardrobe.update(dt);
+      world.activities.update(dt);
+      if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame) return;
       // paused (Escape, or the mouse let go): nothing in the game moves or counts down; the screen is pause.js's
       if (world.pause.update()) return;
       // the title screen: A or Menu on a controller starts, like a click (the browser does not count a controller as a
@@ -167,6 +175,7 @@ export async function create(G) {
         const mp = mission.markedPos(); if (mp) blips.push({ x: mp.x, z: mp.z, kind: 'target' });
         const contractTarget = world.missions.markedPos(); if (contractTarget) blips.push({ x: contractTarget.x, z: contractTarget.z, kind: 'target' });
         const storyTarget = world.story.markedPos(); if (storyTarget) blips.push({ x: storyTarget.x, z: storyTarget.z, kind: 'target' });
+        const activityTarget = world.activities.markedPos(); if (activityTarget) blips.push({ x: activityTarget.x, z: activityTarget.z, kind: 'target' });
         const st = G.level.store?.door; if (st) blips.push({ x: st.x, z: st.z, kind: 'store' });
         const lc = player.lastCar; if (lc && player.mode === 'foot' && !lc.wrecked && !lc.removed) blips.push({ x: lc.pos.x, z: lc.pos.z, heading: lc.heading, kind: 'car' });
         // The map turns with the camera, on foot and in a car alike (following the car's heading in a car made
@@ -194,6 +203,7 @@ export async function create(G) {
         officers: police.officers.length, peds: peds.peds.filter((p) => p.alive).length,
         missions: world.missions.debugState(), story: world.story.debugState(),
         economy: world.economy.debugState(), contacts: world.npcs.debugState(), shopOpen: world.shop.isOpen,
+        wardrobe: world.wardrobe.debugState(), activities: world.activities.debugState(),
         placeholders: { vehicles: !!G.vehicles.isPlaceholder, characters: !!G.characters.isPlaceholder },
       };
     },
