@@ -48,9 +48,13 @@ Double-click `start-local.bat`. It installs dependencies only if they are missin
 
 A standard USB/Bluetooth gamepad can also connect directly to your computer. Connect it before opening the game; supported browsers read it through the Gamepad API.
 
+## Play directly on a touchscreen
+
+On an iPhone or other touchscreen device, open the game itself in the browser. The mobile controls appear after you start playing: use the left joystick to move or steer, drag the right side to look around, and use the on-screen action buttons for jumping, sprinting, interacting, weapons and driving. Landscape orientation is recommended for the full view. Touch devices default to the lightweight graphics profile to reduce GPU and memory use; add `?q=medium` or `?q=high` to the URL to opt into higher quality, or `?pr=1` to pin the render pixel ratio.
+
 ## Use your phone as a local controller
 
-The phone controller is optional. It connects directly to the local development server over your home Wi-Fi; it does not use an online game service.
+The separate phone controller is optional. It connects directly to the local development server over your home Wi-Fi; it does not use an online game service.
 
 1. Start the game with `pnpm dev`.
 2. Make sure your phone and computer are on the same Wi-Fi network.
