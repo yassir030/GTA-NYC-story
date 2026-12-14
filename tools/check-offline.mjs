@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeEconomy } from '../src/game/economy.js';
+import { createPatrolRoute } from '../src/game/npc-system.js';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const missionBoard = read('src/game/mission-board.js');
@@ -67,6 +68,30 @@ assert.equal(dialogueManifest.version, 1);
 assert.deepEqual(dialogueManifest.clips, {}, 'No ElevenLabs audio should be generated without explicit approval');
 assert.match(economySource, /STORE_CATALOG/);
 assert.match(npcsSource, /CITY CONTACT/);
+assert.match(npcsSource, /updateContact\(contact, dt\)/);
+assert.match(npcsSource, /relationships\[active\.id\]/);
+assert.match(npcsSource, /positions: Object\.fromEntries/);
+assert.match(npcsSource, /saved\.relationships/);
+assert.match(npcsSource, /saved\.positions/);
+assert.match(npcsSource, /patrolPoints:/);
+
+const patrolHome = { x: 10, z: 20 };
+const clearRoute = createPatrolRoute(patrolHome, 'maya');
+assert.equal(clearRoute.length, 6, 'A clear patrol area should produce six patrol points');
+assert.deepEqual(createPatrolRoute(patrolHome, 'maya'), clearRoute, 'NPC patrol routes should be deterministic');
+const safeRoute = createPatrolRoute(patrolHome, 'elliot', (x, z) => {
+  if (x > patrolHome.x + 0.1) return 'road';
+  if (z > patrolHome.z + 0.1) return 'water';
+  if (x < patrolHome.x - 0.1 && z > patrolHome.z - 0.1) return 'lot';
+  return 'sidewalk';
+});
+assert.ok(safeRoute.length >= 1, 'NPC should retain a safe fallback point when the route is obstructed');
+for (const point of safeRoute) {
+  const surface = point.x > patrolHome.x + 0.1 ? 'road'
+    : point.z > patrolHome.z + 0.1 ? 'water'
+    : point.x < patrolHome.x - 0.1 && point.z > patrolHome.z - 0.1 ? 'lot' : 'sidewalk';
+  assert.ok(!['road', 'lot', 'water'].includes(surface), 'NPC routes must not use blocked surfaces');
+}
 assert.match(shopSource, /TIMES SQUARE STORE/);
 assert.match(shopSource, /G\.world\?\.landmarks\?\.nvidia/);
 assert.match(shopSource, /removeBuildingCollision\(\)/);
@@ -106,4 +131,4 @@ assert.equal(packageJson.scripts['test:offline'], 'node tools/check-offline.mjs'
 assert.doesNotMatch(workflow, /deploy-pages|upload-pages-artifact|configure-pages/);
 assert.match(workflow, /pnpm test:offline/);
 
-console.log('Game checks passed: solo missions, autosaves, NPCs, store, wardrobe, activities, local voices, phone controller and multiplayer room integration.');
+console.log('Game checks passed: solo missions, autosaves, NPC trust and patrol routes, enterable store, wardrobe, activities, local voices, phone controller and multiplayer room integration.');
