@@ -1,6 +1,6 @@
 # GTA Times Square
 
-A locally run, offline-first open-world 3D driving game set in Times Square, New York. It is designed for laptop and desktop browsers and is played solo.
+An offline-first open-world 3D game set in Times Square, New York. Play solo locally or use the optional online room relay to meet friends.
 
 ![Driving down 42nd Street](screenshots/driving.jpg)
 ![Times Square at night](screenshots/times-square-night.jpg)
@@ -21,7 +21,7 @@ pnpm dev
 
 4. Open the local address printed by Vite, usually http://localhost:5173.
 
-The first `pnpm install` needs an internet connection to download the project dependencies. After that, the game itself runs from your computer: no hosted website, game account, online room or remote game server is required. Keep the project folder and its `node_modules` folder together.
+The first `pnpm install` needs an internet connection to download the project dependencies. After that, solo gameplay runs locally from your computer. Online rooms are optional and use the separate relay described below.
 
 ### Windows quick start
 
@@ -59,6 +59,18 @@ The phone controller is optional. It connects directly to the local development 
 
 The first time, your phone may show a certificate warning because the local controller uses a self-signed HTTPS certificate. The tilt controls need this secure local page. Keep the terminal running while you use the phone controller.
 
+## Online multiplayer
+
+Open **MULTIPLAYER** in the game to host a room or join a friend with a six-character code. Rooms support up to eight players and synchronize character positions, movement and whether a player is travelling by car. The game uses stylised versions of the existing character presets: Michael, Franklin, Trevor, Jason and Lucia.
+
+The multiplayer relay is a separate Node.js server. To run it on the same computer, start a second terminal in the project folder and run:
+
+```bash
+pnpm multiplayer:server
+```
+
+The relay listens on port **3100** by default. In the game's Multiplayer panel, use `http://localhost:3100` on the same computer. For a friend on the same Wi-Fi, use your computer's LAN address, such as `http://192.168.x.x:3100`. For friends over the internet, host the relay on a public server with HTTPS and enter that HTTPS address in the panel. Set `PORT` and optionally `GAME_ORIGINS` in the server environment when hosting it. The standalone relay exposes `/health` for status checks. Solo mode does not need the relay. The included `server/Dockerfile` can be used to run the relay in a container.
+
 ## City contacts and store
 
 Walk up to a named contact and press **E** to talk. The first contacts are Maya, Elliot, Dante and Lena. Visit the Times Square storefront and press **E** to open the store. Purchases, wallet balance and conversations are included in the local save. Press **C** to equip owned clothing and accessories; equipped items are saved with your progress.
@@ -95,7 +107,7 @@ Follow the amber marker and radar. Longer routes have multiple checkpoints. Some
 ## Save system and checkpoints\n\nThe **SAVE / CHECKPOINTS** panel automatically saves your current position every few seconds and when the game is closed. It keeps a short history of previous locations, lets you restore an earlier checkpoint, and saves story progress, active mission routes, checkpoint number, remaining time and earned rewards on this device. A restored car location loads you back on foot at the same saved spot. Browser storage is local to that browser/app installation; clearing site data or uninstalling the app can remove these saves.\n\n## Offline notes
 
 - Gameplay, the city, missions, graphics and audio are served from local project files.
-- The current build is still solo/offline; online multiplayer is a separate upcoming implementation phase, not an active feature.
+- Solo play remains available offline. Online rooms use the optional, separately hosted multiplayer relay.
 - GitHub Actions only runs the build and offline checks. It does not publish or host the game.
 - The optional phone controller uses your local Wi-Fi only.
 - Browser support and locally installed dependencies are required; the browser is not expected to fetch game code from the internet.

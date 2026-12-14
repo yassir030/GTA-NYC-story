@@ -20,6 +20,7 @@ import { makeShop } from './shop.js';
 import { makeWardrobe } from './wardrobe.js';
 import { makeActivities } from './activities.js';
 import { makeDialogueAudio } from './dialogue-audio.js';
+import { makeMultiplayer } from './multiplayer.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -79,6 +80,7 @@ export async function create(G) {
   world.shop = makeShop(G, world);
   world.wardrobe = makeWardrobe(G, world);
   world.activities = makeActivities(G, world);
+  world.multiplayer = makeMultiplayer(G, world);
   world.pause = makePause(G, world);
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
   world.missions = makeMissionBoard(G, world);
@@ -143,12 +145,13 @@ export async function create(G) {
     start: begin,
     update(dt) {
       // Modal conversations and shop screens pause gameplay timers without opening the pause menu.
-      const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame;
+      const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame;
       world.shop.update(dt);
       world.npcs.update(dt);
       world.wardrobe.update(dt);
       world.activities.update(dt);
-      if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame) return;
+      world.multiplayer.update(dt);
+      if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame) return;
       // paused (Escape, or the mouse let go): nothing in the game moves or counts down; the screen is pause.js's
       if (world.pause.update()) return;
       // the title screen: A or Menu on a controller starts, like a click (the browser does not count a controller as a
@@ -204,6 +207,7 @@ export async function create(G) {
         missions: world.missions.debugState(), story: world.story.debugState(),
         economy: world.economy.debugState(), contacts: world.npcs.debugState(), shopOpen: world.shop.isOpen,
         wardrobe: world.wardrobe.debugState(), activities: world.activities.debugState(),
+        multiplayer: world.multiplayer.debugState(),
         placeholders: { vehicles: !!G.vehicles.isPlaceholder, characters: !!G.characters.isPlaceholder },
       };
     },
