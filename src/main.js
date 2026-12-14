@@ -12,6 +12,7 @@ import { makeVertical } from './core/vertical.js';
 import { keyOf } from './game/bindings.js';   // (the one table of controls)
 import { makeLod } from './world/lod.js';
 import { makePhone } from './phone/link.js';
+import { hasTouchInput } from './core/device.js';
 // Levels. ?level=<id> picks one; the city (src/data/city.js: Times Square, the west side and the riverfront as one
 // map) is the default, and ?level=times_square is the same city. ?level=times_square_only is the square on its own as
 // it was before the city (for comparisons). Showcases were built on downtown and keep it.
@@ -71,14 +72,15 @@ async function main() {
   if (params.show) for (const rel of [`./${params.show}/showcase.js`, `./world/${params.show}/showcase.js`]) { const l = await findModule(rel); if (l) showcaseLoaders[rel] = l; }
   const canvas = document.getElementById('game');
   const testMode = !!(params.shot || params.show || params.step || params.q === 'test');
+  const touchDevice = hasTouchInput({ maxTouchPoints: navigator.maxTouchPoints, coarsePointer: !!window.matchMedia?.('(pointer: coarse)').matches });
   const G = {
     THREE, params, level, surfaceAt, groundY,
     rng: makeRng(Number(params.seed || level.seed)),
     events: makeEvents(),
     time: { t: 0, dt: 0, frame: 0 },
-    // This build targets laptop and desktop PCs: use the full desktop quality profile by default.
-    quality: pickQuality(params.q || (testMode ? 'test' : 'high')),
-    isMobile: false,
+    // Touch devices start on the lightweight profile; ?q=medium or ?q=high remains available as an override.
+    quality: pickQuality(params.q || (testMode ? 'test' : touchDevice ? 'low' : 'high')),
+    isMobile: touchDevice,
     assets: makeAssets(),
     collision: makeCollision(),
     input: makeInput(canvas, { padLook: params.padlook, phoneSpread: params.phonespread }),
@@ -131,7 +133,7 @@ async function main() {
   // screen is devicePixelRatio 2, so four times the pixels of the window), capped at 2. `?pr=1.5`
   // pins it; key P cycles auto / 1x / 1.5x / 2x; in auto the loop below lowers it only to protect
   // a 30 fps floor. Frame rate above that floor is deliberately traded for sharpness.
-  const prCap = () => Math.min(window.devicePixelRatio || 1, 2);
+  const prCap = () => Math.min(window.devicePixelRatio || 1, G.isMobile ? 1.25 : 2);
   let prMode = params.pr ? 'pinned' : 'auto';
   let dynPr = params.pr ? Number(params.pr) : prCap();
   const resize = () => {
