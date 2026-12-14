@@ -123,7 +123,7 @@ export function makeMissionBoard(G, world) {
   }
   function start(id) {
     const contract = CONTRACTS.find((item) => item.id === id);
-    if (!contract || active) return false;
+    if (!contract || active || world.sideJobs?.debugState?.().active) return false;
     const bounds = G.level.playable || G.level.bounds;
     const clampPoint = (p) => ({ x: clamp(Number(p.x), bounds.minX, bounds.maxX), z: clamp(Number(p.z), bounds.minZ, bounds.maxZ) });
     const checkpointCount = Math.max(1, Math.min(6, Number(contract.checkpoints) || 1));

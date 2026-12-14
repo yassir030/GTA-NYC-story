@@ -85,7 +85,7 @@ export function makeActivities(G, world) {
   }
   function start(id) {
     const activity = ACTIVITIES.find((entry) => entry.id === id);
-    if (!activity || active || world.missions.debugState().active || world.story.debugState().active !== null) return;
+    if (!activity || active || world.missions.debugState().active || world.story.debugState().active !== null || world.sideJobs?.debugState?.().active) return;
     const route = makeRoute(activity);
     if (route.length !== activity.stops) { world.hud.toast('This activity is not available on the current map.'); return; }
     active = { ...activity, route, checkpoint: 0, remaining: activity.seconds };

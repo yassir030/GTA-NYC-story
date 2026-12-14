@@ -86,7 +86,7 @@ export function makeNpcSystem(G, world) {
 
   const root = document.createElement('div');
   root.id = 'ts-npc-dialogue';
-  root.innerHTML = '<div class="shade"><section class="panel" role="dialog" aria-modal="true" aria-label="Conversation"><div class="eyebrow">CITY CONTACT</div><h2 class="name"></h2><div class="role"></div><div class="relationship"></div><p class="line"></p><button class="next" type="button">CONTINUE</button></section></div>';
+  root.innerHTML = '<div class="shade"><section class="panel" role="dialog" aria-modal="true" aria-label="Conversation"><div class="eyebrow">CITY CONTACT</div><h2 class="name"></h2><div class="role"></div><div class="relationship"></div><p class="line"></p><div class="job-offer" hidden><div class="job-copy"><b class="job-title"></b><small class="job-description"></small></div><button class="accept-job" type="button">ACCEPT SIDE JOB</button></div><button class="next" type="button">CONTINUE</button></section></div>';
   const style = document.createElement('style');
   style.textContent = `
     #ts-npc-dialogue{position:fixed;inset:0;z-index:130;display:none;font-family:Arial,sans-serif;color:#f4f8fc}
@@ -98,6 +98,12 @@ export function makeNpcSystem(G, world) {
     #ts-npc-dialogue .role{font-size:11px;color:#91a9ba;text-transform:uppercase;letter-spacing:.12em}
     #ts-npc-dialogue .relationship{display:inline-block;margin-top:12px;padding:6px 9px;border:1px solid #83d5ff55;color:#a8ddff;font-size:10px;font-weight:900;letter-spacing:.12em}
     #ts-npc-dialogue .line{min-height:86px;margin:20px 0;color:#e1ebf3;font-size:15px;line-height:1.7}
+    #ts-npc-dialogue .job-offer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 16px;padding:12px;background:#83d5ff10;border:1px solid #83d5ff66}
+    #ts-npc-dialogue .job-offer[hidden]{display:none}
+    #ts-npc-dialogue .job-copy{display:grid;gap:5px;flex:1;min-width:180px}
+    #ts-npc-dialogue .job-title{font-size:12px;color:#bce9ff}
+    #ts-npc-dialogue .job-description{font-size:11px;line-height:1.4;color:#a6bbc9}
+    #ts-npc-dialogue .accept-job{border:1px solid #83d5ff;background:#83d5ff;color:#071521;padding:10px 12px;font-size:10px;font-weight:900;letter-spacing:.08em;cursor:pointer}
     #ts-npc-dialogue .next{border:0;background:#83d5ff;color:#071521;padding:11px 16px;font-weight:900;letter-spacing:.12em;cursor:pointer}
     @media(max-width:600px){#ts-npc-dialogue .panel{padding:20px}#ts-npc-dialogue .line{font-size:14px}}
   `;
@@ -122,6 +128,12 @@ export function makeNpcSystem(G, world) {
     $('.relationship').textContent = 'TRUST  ' + (relationships[active.id] || 0) + ' / 100';
     $('.line').textContent = activeLines[lineIndex] || '';
     world.dialogueAudio?.play?.(active.id + '-' + (lineIndex + 1));
+    const offer = world.sideJobs?.offerFor?.(active.id);
+    $('.job-offer').hidden = !offer;
+    if (offer) {
+      $('.job-title').textContent = offer.title + ' · $' + offer.reward.toLocaleString();
+      $('.job-description').textContent = offer.description + '  ' + offer.category + ' · ' + offer.stops + ' stops';
+    }
     $('.next').textContent = lineIndex >= activeLines.length - 1 ? 'FINISH' : 'CONTINUE';
   }
   function begin(contact) {
@@ -133,6 +145,13 @@ export function makeNpcSystem(G, world) {
     root.classList.add('open');
     renderLine();
   }
+  $('.accept-job').addEventListener('click', () => {
+    if (!active) return;
+    const result = world.sideJobs?.start?.(active.id);
+    if (!result?.ok) { world.hud.toast(result?.error || 'This side job is not available.'); return; }
+    close();
+  });
+
   $('.next').addEventListener('click', () => {
     if (!active) return;
     if (lineIndex < activeLines.length - 1) { lineIndex++; renderLine(); return; }
@@ -245,6 +264,13 @@ export function makeNpcSystem(G, world) {
       prompt.textContent = 'E  TALK TO ' + nearest.name.toUpperCase();
       prompt.style.display = 'block';
       if (G.input.pressed('KeyE')) begin(nearest);
+    },
+    getTrust(contactId) { return Math.max(0, Math.min(100, Number(relationships[contactId]) || 0)); },
+    addTrust(contactId, amount = 0) {
+      if (!CONTACTS.some((contact) => contact.id === contactId)) return 0;
+      relationships[contactId] = Math.max(0, Math.min(100, (relationships[contactId] || 0) + Math.max(0, Number(amount) || 0)));
+      G.events?.emit?.('npc_relationship', { id: contactId, trust: relationships[contactId] });
+      return relationships[contactId];
     },
     serialize() {
       return {

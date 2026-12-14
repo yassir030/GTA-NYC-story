@@ -21,6 +21,7 @@ import { makeWardrobe } from './wardrobe.js';
 import { makeActivities } from './activities.js';
 import { makeDialogueAudio } from './dialogue-audio.js';
 import { makeMultiplayer } from './multiplayer.js';
+import { makeSideJobs } from './side-jobs.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -85,6 +86,7 @@ export async function create(G) {
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
   world.missions = makeMissionBoard(G, world);
   world.story = makeStoryMode(G, world);
+  world.sideJobs = makeSideJobs(G, world);
   world.save = makeSaveState(G, world);
   const { player, wanted, mission, police, peds, hud } = world;
 
@@ -154,6 +156,7 @@ export async function create(G) {
       if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame) return;
       // paused (Escape, or the mouse let go): nothing in the game moves or counts down; the screen is pause.js's
       if (world.pause.update()) return;
+      world.sideJobs.update(dt);
       // the title screen: A or Menu on a controller starts, like a click (the browser does not count a controller as a
       // gesture, so sound starts at the first click or key)
       if (mission.phase === 'title' && !G.testMode && (G.input.padHit('A') || G.input.padHit('Start'))) { begin(); if (G.level.brand) G.audio?.ui?.('menuSelect'); }
@@ -180,6 +183,7 @@ export async function create(G) {
         const contractTarget = world.missions.markedPos(); if (contractTarget) blips.push({ x: contractTarget.x, z: contractTarget.z, kind: 'target' });
         const storyTarget = world.story.markedPos(); if (storyTarget) blips.push({ x: storyTarget.x, z: storyTarget.z, kind: 'target' });
         const activityTarget = world.activities.markedPos(); if (activityTarget) blips.push({ x: activityTarget.x, z: activityTarget.z, kind: 'target' });
+        const sideJobTarget = world.sideJobs.markedPos(); if (sideJobTarget) blips.push({ x: sideJobTarget.x, z: sideJobTarget.z, kind: 'target' });
         const st = G.level.store?.door; if (st) blips.push({ x: st.x, z: st.z, kind: 'store' });
         const lc = player.lastCar; if (lc && player.mode === 'foot' && !lc.wrecked && !lc.removed) blips.push({ x: lc.pos.x, z: lc.pos.z, heading: lc.heading, kind: 'car' });
         // The map turns with the camera, on foot and in a car alike (following the car's heading in a car made
@@ -207,7 +211,7 @@ export async function create(G) {
         officers: police.officers.length, peds: peds.peds.filter((p) => p.alive).length,
         missions: world.missions.debugState(), story: world.story.debugState(),
         economy: world.economy.debugState(), contacts: world.npcs.debugState(), shopOpen: world.shop.isOpen, shop: world.shop.debugState(),
-        wardrobe: world.wardrobe.debugState(), activities: world.activities.debugState(),
+        wardrobe: world.wardrobe.debugState(), activities: world.activities.debugState(), sideJobs: world.sideJobs.debugState(),
         multiplayer: world.multiplayer.debugState(),
         placeholders: { vehicles: !!G.vehicles.isPlaceholder, characters: !!G.characters.isPlaceholder },
       };
