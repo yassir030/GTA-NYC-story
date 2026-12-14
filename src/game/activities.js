@@ -20,7 +20,7 @@ export function makeActivities(G, world) {
   const style = document.createElement('style');
   style.textContent = `
     #ts-activities{position:fixed;inset:0;z-index:133;font-family:Arial,sans-serif;color:#f4f8fc;pointer-events:none}
-    #ts-activities .launch{position:fixed;right:14px;top:93px;pointer-events:auto;background:rgba(7,20,28,.9);border:1px solid #ffbd6a;color:#ffcf91;padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.12em;cursor:pointer}
+    #ts-activities .launch{position:fixed;right:14px;top:204px;pointer-events:auto;background:rgba(7,20,28,.9);border:1px solid #ffbd6a;color:#ffcf91;padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.12em;cursor:pointer}
     #ts-activities .shade{position:absolute;inset:0;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px);pointer-events:auto}
     #ts-activities.open .shade{display:grid}
     #ts-activities .panel{width:min(94vw,700px);max-height:90vh;overflow:auto;padding:22px;background:linear-gradient(145deg,#32291d,#100f0d);border:1px solid #ffbd6a80;box-shadow:0 24px 80px #000b}
