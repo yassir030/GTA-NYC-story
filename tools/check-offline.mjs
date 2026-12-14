@@ -112,6 +112,10 @@ assert.equal(dialogueManifest.version, 1);
 assert.deepEqual(dialogueManifest.clips, {}, 'No ElevenLabs audio should be generated without explicit approval');
 assert.equal(dialogueVoicePlan.status, 'planned_not_generated');
 assert.equal(dialogueVoicePlan.model_id, 'eleven_flash_v2_5');
+assert.equal(dialogueVoicePlan.estimate.credits, 1988);
+assert.equal(dialogueVoicePlan.estimate.price_usd, 19.88);
+assert.ok(Object.values(dialogueVoicePlan.voices).every((voice) => voice.voice_id));
+assert.ok(dialogueVoicePlan.clips.every((clip) => clip.voice_id === dialogueVoicePlan.voices[clip.voice].voice_id));
 assert.equal(dialogueVoicePlan.clips.length, 12, 'Each named NPC should have three conversation voice clips planned');
 assert.deepEqual(dialogueVoicePlan.clips.map((clip) => clip.id), [
   'maya-1','maya-2','maya-3','elliot-1','elliot-2','elliot-3',
