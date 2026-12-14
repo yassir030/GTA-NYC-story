@@ -14,6 +14,9 @@ import { makePause } from './pause.js';
 import { makeMissionBoard } from './mission-board.js';
 import { makeStoryMode } from './story-mode.js';
 import { makeSaveState } from './save-state.js';
+import { makeEconomy } from './economy.js';
+import { makeNpcSystem } from './npc-system.js';
+import { makeShop } from './shop.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -67,6 +70,9 @@ export async function create(G) {
   world.police = makePolice(G, world);
   world.downed = makeDowned(G, world);
   world.peds = makePeds(G, world);
+  world.economy = makeEconomy(G, world);
+  world.npcs = makeNpcSystem(G, world);
+  world.shop = makeShop(G, world);
   world.pause = makePause(G, world);
   try { world.traffic = makeTraffic(G, world); } catch (e) { console.error('[game] traffic failed: ' + (e && e.stack || e)); world.traffic = { cars: [], update() {} }; }
   world.missions = makeMissionBoard(G, world);
@@ -130,6 +136,11 @@ export async function create(G) {
     world,
     start: begin,
     update(dt) {
+      // Modal conversations and shop screens pause gameplay timers without opening the pause menu.
+      const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame;
+      world.shop.update(dt);
+      world.npcs.update(dt);
+      if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame) return;
       // paused (Escape, or the mouse let go): nothing in the game moves or counts down; the screen is pause.js's
       if (world.pause.update()) return;
       // the title screen: A or Menu on a controller starts, like a click (the browser does not count a controller as a
@@ -182,6 +193,7 @@ export async function create(G) {
         traffic: world.traffic.cars.map((v) => ({ x: +v.pos.x.toFixed(1), z: +v.pos.z.toFixed(1) })),
         officers: police.officers.length, peds: peds.peds.filter((p) => p.alive).length,
         missions: world.missions.debugState(), story: world.story.debugState(),
+        economy: world.economy.debugState(), contacts: world.npcs.debugState(), shopOpen: world.shop.isOpen,
         placeholders: { vehicles: !!G.vehicles.isPlaceholder, characters: !!G.characters.isPlaceholder },
       };
     },
