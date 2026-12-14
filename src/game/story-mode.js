@@ -36,6 +36,49 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const SAVE_KEY = 'gta-times-square-story-v1';
 
+const DECISIONS = Object.freeze({
+  12: {
+    speaker: 'Maya',
+    prompt: 'How should the neighbourhood approach Northstar?',
+    options: [
+      { id: 'public-review', label: 'Request an open public review', consequence: 'Maya is glad the residents will have a clear voice. The next meeting will be organised around public questions.' },
+      { id: 'private-dialogue', label: 'Arrange a private discussion', consequence: 'Rowan agrees to a smaller discussion with shop owners. The group will try to reach a shared agreement first.' },
+    ],
+  },
+  15: {
+    speaker: 'Elliot',
+    prompt: 'Who should present the community findings first?',
+    options: [
+      { id: 'residents-first', label: 'Let local residents speak first', consequence: 'The meeting opens with the people who live and work on these streets.' },
+      { id: 'joint-plan', label: 'Present one shared shop-owner plan', consequence: 'The shop owners present a coordinated plan with one clear set of requests.' },
+    ],
+  },
+  18: {
+    speaker: 'Dante',
+    prompt: 'How should the neighbourhood present its next chapter?',
+    options: [
+      { id: 'local-shops', label: 'Highlight independent shops and neighbours', consequence: 'The celebration focuses on the people and small businesses that make the neighbourhood special.' },
+      { id: 'citywide-event', label: 'Host a citywide event', consequence: 'The celebration invites people from across the city to discover the neighbourhood.' },
+    ],
+  },
+});
+
+export function evaluateStoryEnding(decisions = {}) {
+  const community = (decisions[12] === 'public-review' ? 2 : 0)
+    + (decisions[15] === 'residents-first' ? 2 : 0)
+    + (decisions[18] === 'local-shops' ? 1 : 0);
+  const partnership = (decisions[12] === 'private-dialogue' ? 2 : 0)
+    + (decisions[15] === 'joint-plan' ? 2 : 0)
+    + (decisions[18] === 'citywide-event' ? 1 : 0);
+  if (community >= partnership + 2) {
+    return { id: 'community-led', title: 'A Community-led Future', description: 'Residents and independent shop owners keep a strong voice in the neighbourhood’s future.' };
+  }
+  if (partnership >= community + 2) {
+    return { id: 'shared-partnership', title: 'A Shared Partnership', description: 'The neighbourhood and Northstar agree on a plan built around cooperation and shared commitments.' };
+  }
+  return { id: 'balanced-agreement', title: 'A Balanced Agreement', description: 'The final plan combines public input with a practical agreement between the neighbourhood and its partners.' };
+}
+
 export function makeStoryMode(G, world) {
   const root = document.createElement('div');
   root.id = 'ts-story-mode';
@@ -46,7 +89,7 @@ export function makeStoryMode(G, world) {
       <p class="intro">A five-chapter solo campaign. Your progress is saved on this computer.</p>
       <div class="overall"></div><div class="chapters"></div><footer><span class="status">Campaign ready</span><button class="resume" type="button">CONTINUE STORY</button></footer>
     </section></div>
-    <div class="dialog-backdrop"><section class="dialog" role="dialog" aria-modal="true"><div class="kicker">STORY</div><div class="speaker"></div><p class="line"></p><button class="next" type="button">CONTINUE</button></section></div>`;
+    <div class="dialog-backdrop"><section class="dialog" role="dialog" aria-modal="true"><div class="kicker">STORY</div><div class="speaker"></div><p class="line"></p><div class="choice-box" hidden><div class="choice-options"></div></div><button class="next" type="button">CONTINUE</button></section></div>`;
   const style = document.createElement('style');
   style.textContent = `
     #ts-story-mode{position:fixed;inset:0;z-index:119;pointer-events:none;font-family:Arial,Helvetica,sans-serif;color:#f4f1ea}
@@ -76,6 +119,10 @@ export function makeStoryMode(G, world) {
     #ts-story-mode .dialog{width:min(92vw,520px);padding:24px;background:linear-gradient(145deg,#17212d,#080d14);border:1px solid #83d5ff80;box-shadow:0 24px 80px #000b}
     #ts-story-mode .speaker{font-size:20px;font-weight:900;margin-top:12px}
     #ts-story-mode .line{font-size:14px;line-height:1.65;color:#d4deea;min-height:62px}
+    #ts-story-mode .choice-box[hidden]{display:none}
+    #ts-story-mode .choice-options{display:grid;gap:8px;margin-top:12px}
+    #ts-story-mode .choice-options button{width:100%;padding:12px 14px;text-align:left;border:1px solid #83d5ff88;background:#83d5ff12;color:#eaf6ff;font-size:12px;line-height:1.45;font-weight:800;cursor:pointer}
+    #ts-story-mode .choice-options button:hover{background:#83d5ff28}
     #ts-story-mode .next{margin-top:8px}
     @media(max-width:680px){#ts-story-mode .launch{right:12px;top:104px}#ts-story-mode .panel{padding:18px 14px}#ts-story-mode .quest{grid-template-columns:20px 1fr auto}#ts-story-mode .quest button{padding:8px 7px}}
   `;
@@ -84,15 +131,22 @@ export function makeStoryMode(G, world) {
   const backdrop = $('.backdrop'), dialogBackdrop = $('.dialog-backdrop');
   const chaptersEl = $('.chapters'), overallEl = $('.overall'), statusEl = $('.status');
   let completed = new Set(), active = null, earned = 0, dialogueAction = null, dialogueLines = [];
+  let decisions = {};
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     if (Array.isArray(saved.completed)) completed = new Set(saved.completed.filter(Number.isInteger).filter((n) => n >= 0 && n < 20));
     earned = Number(saved.earned) || 0;
+    if (saved.decisions && typeof saved.decisions === 'object') {
+      for (const [index, spec] of Object.entries(DECISIONS)) {
+        const selected = spec.options.find((option) => option.id === saved.decisions[index]);
+        if (selected) decisions[index] = selected.id;
+      }
+    }
     if (saved.active && Number.isInteger(saved.active.index)) active = saved.active;
   } catch {}
   const flat = CHAPTERS.flatMap((chapter, ci) => chapter.quests.map((q, qi) => ({ chapter, ci, qi, index: ci * 4 + qi, data: q })));
   const currentIndex = () => { for (const q of flat) if (!completed.has(q.index)) return q.index; return 20; };
-  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ completed: [...completed], earned, active })); } catch {} };
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ completed: [...completed], earned, active, decisions })); } catch {} };
   const current = () => flat[currentIndex()] || null;
   function normalizeActive(value) {
     if (!value || !Number.isInteger(value.index) || value.index < 0 || value.index >= 20 || !Array.isArray(value.route) || !value.route.length || value.route.length > 6) return null;
@@ -107,9 +161,55 @@ export function makeStoryMode(G, world) {
   function close() { backdrop.classList.remove('open'); }
   function say(speaker, line, action) {
     dialogueAction = action || null;
+    $('.choice-box').hidden = true;
+    $('.next').style.display = '';
     $('.speaker').textContent = speaker;
     $('.line').textContent = line;
+    document.exitPointerLock?.();
     dialogBackdrop.classList.add('open');
+  }
+  function showChoices(speaker, prompt, options, onChoose) {
+    dialogueAction = null;
+    $('.speaker').textContent = speaker;
+    $('.line').textContent = prompt;
+    $('.choice-box').hidden = false;
+    $('.next').style.display = 'none';
+    const list = $('.choice-options');
+    list.replaceChildren();
+    for (const option of options) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = option.label;
+      button.addEventListener('click', () => {
+        $('.choice-box').hidden = true;
+        $('.next').style.display = '';
+        dialogBackdrop.classList.remove('open');
+        onChoose(option);
+      });
+      list.append(button);
+    }
+    document.exitPointerLock?.();
+    dialogBackdrop.classList.add('open');
+  }
+  function askQuestChoice(index) {
+    const choice = DECISIONS[index];
+    if (!choice || decisions[index]) { render(); return; }
+    showChoices(choice.speaker, choice.prompt, choice.options, (selected) => {
+      decisions[index] = selected.id;
+      save();
+      world.save?.save(false);
+      world.hud.toast('Story decision saved');
+      say(choice.speaker, selected.consequence, () => render());
+    });
+  }
+  function introFor(index, defaultIntro) {
+    if (index === 13 && decisions[12] === 'public-review') return 'The public review is now on the schedule. Lena has a second copy of the documents so the residents can check every detail.';
+    if (index === 13 && decisions[12] === 'private-dialogue') return 'Rowan has agreed to a smaller discussion with the shop owners. Lena has a second copy of the documents so everyone can prepare.';
+    if (index === 16 && decisions[15] === 'residents-first') return 'The residents are ready to speak first. Elliot has organised their stories and photos into a clear presentation.';
+    if (index === 16 && decisions[15] === 'joint-plan') return 'The shop owners have agreed on one shared proposal. Elliot has organised the figures and photos into a clear presentation.';
+    if (index === 19 && decisions[18] === 'local-shops') return 'Dante wants one final tour that highlights the independent shops and the people behind them.';
+    if (index === 19 && decisions[18] === 'citywide-event') return 'Maya wants one final tour that shows visitors how the whole city came together for the neighbourhood.';
+    return defaultIntro;
   }
   function hideDialogue() { dialogBackdrop.classList.remove('open'); const action = dialogueAction; dialogueAction = null; action?.(); }
   function makeTarget(origin, id) {
@@ -145,7 +245,7 @@ export function makeStoryMode(G, world) {
       });
       chaptersEl.append(section);
     }
-    statusEl.textContent = done + '/20 quests complete · $' + earned.toLocaleString() + ' earned';
+    statusEl.textContent = done + '/20 quests complete · ' + Object.keys(decisions).length + '/3 decisions · $' + earned.toLocaleString() + ' earned';
     $('.resume').disabled = !!active || currentIndex() >= 20;
     $('.resume').textContent = currentIndex() >= 20 ? 'STORY COMPLETED' : active ? 'MISSION ACTIVE' : 'CONTINUE STORY';
   }
@@ -159,7 +259,7 @@ export function makeStoryMode(G, world) {
     active = { index, title, description, speaker, objective, category, route, checkpoint: 0, remaining: seconds, seconds, requireCar, reward: 650 + index * 75, outro };
     save(); world.save?.save(false);
     close();
-    say(speaker, intro, () => {
+    say(speaker, introFor(index, intro), () => {
       world.hud.objective('STORY: ' + title + ' · ' + objective);
       world.hud.toast('Story mission started: ' + title);
       G.events.emit('mission', { phase: 'story-start', id: 'story-' + index, mode: 'solo' });
@@ -174,7 +274,14 @@ export function makeStoryMode(G, world) {
       world.hud.banner('STORY MISSION COMPLETE', '+$' + old.reward.toLocaleString() + ' · ' + old.title, 5);
       G.events.emit('mission', { phase: 'story-complete', id: 'story-' + old.index, mode: 'solo', reward: old.reward });
       render();
-      say(old.speaker, old.outro + (old.index === 19 ? ' Campaign progress is saved on this computer.' : ' Your next story mission is now unlocked.'), () => { render(); });
+      const ending = old.index === 19 ? evaluateStoryEnding(decisions) : null;
+      const outro = old.index === 19
+        ? old.outro + ' Ending unlocked: ' + ending.title + '. ' + ending.description + ' Campaign progress is saved on this computer.'
+        : old.outro + ' Your next story mission is now unlocked.';
+      say(old.speaker, outro, () => {
+        if (DECISIONS[old.index] && !decisions[old.index]) askQuestChoice(old.index);
+        else render();
+      });
     } else {
       save(); world.save?.save(false);
       world.hud.banner('MISSION FAILED', old.title + ' · time expired', 4);
@@ -188,6 +295,7 @@ export function makeStoryMode(G, world) {
   $('.next').addEventListener('click', hideDialogue);
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
   const api = {
+    get blocksGame() { return backdrop.classList.contains('open') || dialogBackdrop.classList.contains('open'); },
     update(dt) {
       if (!active || world.mission?.phase === 'title') return;
       active.remaining -= dt;
@@ -203,16 +311,23 @@ export function makeStoryMode(G, world) {
       if (active.remaining <= 0) { finish(false); return; }
     },
     markedPos() { return active ? active.route[active.checkpoint] : null; },
-    serialize() { return { completed: [...completed], earned, active }; },
+    serialize() { return { completed: [...completed], earned, active, decisions: { ...decisions } }; },
     restore(saved) {
       if (!saved || typeof saved !== 'object') return;
       if (Array.isArray(saved.completed)) completed = new Set(saved.completed.filter((n) => Number.isInteger(n) && n >= 0 && n < 20));
       earned = Math.max(0, Number(saved.earned) || 0);
+      decisions = {};
+      if (saved.decisions && typeof saved.decisions === 'object') {
+        for (const [index, spec] of Object.entries(DECISIONS)) {
+          const selected = spec.options.find((option) => option.id === saved.decisions[index]);
+          if (selected) decisions[index] = selected.id;
+        }
+      }
       active = normalizeActive(saved.active);
       save(); render();
       if (active) world.hud.objective('STORY: ' + active.title + ' · Stop ' + (active.checkpoint + 1) + '/' + active.route.length);
     },
-    debugState() { return { active: active?.index ?? null, checkpoint: active?.checkpoint ?? null, completed: [...completed], total: 20, earned }; },
+    debugState() { return { active: active?.index ?? null, checkpoint: active?.checkpoint ?? null, completed: [...completed], total: 20, earned, decisions: { ...decisions }, ending: currentIndex() >= 20 ? evaluateStoryEnding(decisions) : null }; },
   };
   render();
   return api;
