@@ -111,14 +111,15 @@ export function makeNpcSystem(G, world) {
   document.body.appendChild(root);
 
   let active = null;
-  let lineIndex = 0;
   let activeLines = [];
+  let activeAudioId = null;
   const $ = (selector) => root.querySelector(selector);
   const close = () => {
     world.dialogueAudio?.stop?.();
     root.classList.remove('open');
     active = null;
     activeLines = [];
+    activeAudioId = null;
     prompt.style.display = 'none';
   };
   function renderLine() {
@@ -126,8 +127,8 @@ export function makeNpcSystem(G, world) {
     $('.name').textContent = active.name;
     $('.role').textContent = active.role;
     $('.relationship').textContent = 'TRUST  ' + (relationships[active.id] || 0) + ' / 100';
-    $('.line').textContent = activeLines[lineIndex] || '';
-    world.dialogueAudio?.play?.(active.id + '-' + (lineIndex + 1));
+    $('.line').textContent = activeLines.join(' ');
+    if (activeAudioId) world.dialogueAudio?.play?.(activeAudioId);
     const offer = world.sideJobs?.offerFor?.(active.id);
     $('.job-offer').hidden = !offer;
     if (offer) {
@@ -138,9 +139,10 @@ export function makeNpcSystem(G, world) {
   }
   function begin(contact) {
     active = contact;
-    lineIndex = 0;
     const count = talks[contact.id] || 0;
-    activeLines = contact.conversations[Math.min(count, contact.conversations.length - 1)];
+    const conversationIndex = Math.min(count, contact.conversations.length - 1);
+    activeLines = contact.conversations[conversationIndex];
+    activeAudioId = contact.id + '-' + (conversationIndex + 1);
     document.exitPointerLock?.();
     root.classList.add('open');
     renderLine();
@@ -154,7 +156,6 @@ export function makeNpcSystem(G, world) {
 
   $('.next').addEventListener('click', () => {
     if (!active) return;
-    if (lineIndex < activeLines.length - 1) { lineIndex++; renderLine(); return; }
     talks[active.id] = (talks[active.id] || 0) + 1;
     relationships[active.id] = Math.min(100, (relationships[active.id] || 0) + 12);
     G.events?.emit?.('npc_interaction', { id: active.id, talks: talks[active.id], trust: relationships[active.id] });
