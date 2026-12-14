@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { hasTouchInput } from '../src/core/device.js';
 import { makeEconomy } from '../src/game/economy.js';
 import { createPatrolRoute } from '../src/game/npc-system.js';
 import { createSidewalkRoute } from '../src/game/side-jobs.js';
@@ -22,6 +23,8 @@ const sideJobsSource = read('src/game/side-jobs.js');
 const multiplayerClient = read('src/game/multiplayer.js');
 const multiplayerServer = read('server/multiplayer-server.js');
 const packageJson = JSON.parse(read('package.json'));
+const touchControlsSource = read('src/game/touch-controls.js');
+const deviceSource = read('src/core/device.js');
 const workflow = read('.github/workflows/deploy-pages.yml');
 
 const soloIds = [
@@ -35,6 +38,18 @@ assert.match(missionBoard, /SOLO MISSIONS/);
 assert.match(missionBoard, /MISSION COMPLETE/);
 assert.match(missionBoard, /markedPos\(\)/);
 assert.match(game, /makeMultiplayer\(G, world\)/);
+assert.match(game, /makeTouchControls\(G, world\)/);
+assert.match(game, /world\.touchControls\.update\(\)/);
+assert.match(main, /touchDevice \? 'low' : 'high'/);
+assert.match(main, /G\.isMobile \? 1\.25 : 2/);
+assert.match(touchControlsSource, /MOVE/);
+assert.match(touchControlsSource, /remote\.set\(/);
+assert.match(touchControlsSource, /remote\.look\(/);
+assert.match(touchControlsSource, /pointercancel/);
+assert.match(deviceSource, /hasTouchInput/);
+assert.equal(hasTouchInput({ maxTouchPoints: 5, coarsePointer: false }), true);
+assert.equal(hasTouchInput({ maxTouchPoints: 0, coarsePointer: true }), true);
+assert.equal(hasTouchInput({ maxTouchPoints: 0, coarsePointer: false }), false);
 assert.match(game, /makeSideJobs\(G, world\)/);
 assert.match(game, /world\.sideJobs\.update\(dt\)/);
 assert.match(game, /sideJobTarget = world\.sideJobs\.markedPos\(\)/);
