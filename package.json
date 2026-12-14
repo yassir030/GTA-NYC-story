@@ -10,7 +10,8 @@
     "test:offline": "node tools/check-offline.mjs",
     "preview": "vite preview",
     "multiplayer:server": "node server/multiplayer-server.js",
-    "test:multiplayer": "node server/check-multiplayer.mjs"
+    "test:multiplayer": "node server/check-multiplayer.mjs",
+    "sync:dialogue-audio": "node tools/sync-dialogue-audio.mjs"
   },
   "dependencies": {
     "three": "^0.187.0",

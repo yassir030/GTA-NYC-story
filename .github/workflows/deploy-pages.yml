@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: verify-${{ github.ref }}
@@ -31,7 +31,23 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Download and validate generated NPC voice clips
+        run: pnpm sync:dialogue-audio
       - name: Verify solo and multiplayer systems
         run: pnpm test:offline && pnpm test:multiplayer
       - name: Build local game
         run: pnpm build
+      - name: Push generated audio assets to a review branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ ! -f .voice-assets-synced ]; then
+            echo "No newly downloaded voice assets to publish."
+            exit 0
+          fi
+          rm .voice-assets-synced
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b automation/npc-dialogue-audio-assets-20261214
+          git add -A public/audio/dialogue tools/dialogue-audio-sources.json
+          git commit -m "Add generated NPC dialogue audio assets"
+          git push origin HEAD:refs/heads/automation/npc-dialogue-audio-assets-20261214

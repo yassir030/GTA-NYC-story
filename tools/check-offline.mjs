@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { hasTouchInput } from '../src/core/device.js';
 import { makeEconomy } from '../src/game/economy.js';
 import { createPatrolRoute } from '../src/game/npc-system.js';
@@ -109,19 +109,30 @@ assert.match(activitiesSource, /Courier Loop/);
 assert.match(activitiesSource, /City Explorer/);
 assert.match(dialogueAudioSource, /audio\/dialogue\/manifest\.json/);
 assert.equal(dialogueManifest.version, 1);
-assert.deepEqual(dialogueManifest.clips, {}, 'No ElevenLabs audio should be generated without explicit approval');
-assert.equal(dialogueVoicePlan.status, 'planned_not_generated');
+assert.equal(dialogueVoicePlan.status, 'generated');
 assert.equal(dialogueVoicePlan.model_id, 'eleven_flash_v2_5');
-assert.equal(dialogueVoicePlan.estimate.credits, 1988);
-assert.equal(dialogueVoicePlan.estimate.price_usd, 19.88);
+assert.equal(dialogueVoicePlan.credits_billed, 1435);
+assert.equal(dialogueVoicePlan.selected_clips_credits, 866);
+assert.equal(dialogueVoicePlan.discarded_take_credits, 569);
+assert.equal(dialogueVoicePlan.credit_limit, 1988);
+assert.equal(dialogueVoicePlan.credits_remaining, 553);
 assert.ok(Object.values(dialogueVoicePlan.voices).every((voice) => voice.voice_id));
-assert.ok(dialogueVoicePlan.clips.every((clip) => clip.voice_id === dialogueVoicePlan.voices[clip.voice].voice_id));
-assert.equal(dialogueVoicePlan.clips.length, 12, 'Each named NPC should have three conversation voice clips planned');
+assert.equal(dialogueVoicePlan.clips.length, 12, 'Each named NPC should have three generated voice clips');
 assert.deepEqual(dialogueVoicePlan.clips.map((clip) => clip.id), [
   'maya-1','maya-2','maya-3','elliot-1','elliot-2','elliot-3',
   'dante-1','dante-2','dante-3','lena-1','lena-2','lena-3',
 ]);
-assert.ok(dialogueVoicePlan.clips.every((clip) => dialogueVoicePlan.voices[clip.voice]?.voice_id));
+assert.deepEqual(Object.keys(dialogueManifest.clips).sort(), dialogueVoicePlan.clips.map((clip) => clip.id).sort());
+for (const clip of dialogueVoicePlan.clips) {
+  assert.ok(dialogueVoicePlan.voices[clip.voice]?.voice_id, 'Missing voice mapping for ' + clip.id);
+  assert.equal(clip.voice_id, dialogueVoicePlan.voices[clip.voice].voice_id, 'Wrong voice assigned to ' + clip.id);
+  assert.equal(typeof clip.generation_id, 'string', 'Missing generation ID for ' + clip.id);
+  assert.equal(dialogueManifest.clips[clip.id], clip.file, 'Manifest path mismatch for ' + clip.id);
+  assert.ok(npcsSource.includes(clip.text), 'NPC subtitle text must match generated speech for ' + clip.id);
+  const localFile = new URL('../public' + clip.file, import.meta.url);
+  assert.ok(existsSync(localFile), 'Missing local audio file for ' + clip.id);
+  assert.ok(statSync(localFile).size > 512, 'Audio file is empty or truncated for ' + clip.id);
+}
 assert.match(npcsSource, /activeAudioId = contact\.id \+ '\-' \+ \(conversationIndex \+ 1\)/);
 assert.match(npcsSource, /activeLines\.join\(' '\)/);
 assert.match(economySource, /STORE_CATALOG/);
@@ -199,4 +210,4 @@ assert.equal(packageJson.scripts['test:offline'], 'node tools/check-offline.mjs'
 assert.doesNotMatch(workflow, /deploy-pages|upload-pages-artifact|configure-pages/);
 assert.match(workflow, /pnpm test:offline/);
 
-console.log('Game checks passed: solo campaign, NPC patrols/trust/side jobs, planned ElevenLabs voice clips, enterable store, wallet, wardrobe, activities, autosaves, phone controller and multiplayer rooms.');
+console.log('Game checks passed: solo campaign, NPC patrols/trust/side jobs, generated local ElevenLabs voice clips, enterable store, wallet, wardrobe, activities, autosaves, phone controller and multiplayer rooms.');

@@ -83,7 +83,7 @@ Complete story missions and solo contracts to receive wallet rewards. Press **M*
 
 ## Character voices
 
-The game can play pre-generated local dialogue clips from `public/audio/dialogue/manifest.json`. Twelve English NPC conversation clips are specified in `public/audio/dialogue/voice-plan.json`, using four selected American English voices. The current estimate is 1,988 credits (about US$19.88) with ElevenLabs Flash. The manifest is intentionally empty until the audio is generated and added. The game does not call ElevenLabs at runtime or expose an API key.
+The game includes 12 pre-generated English NPC dialogue clips for Maya, Elliot, Dante and Lena. The clips are stored locally in `public/audio/dialogue/` and mapped by `manifest.json`; dialogue subtitles match the spoken lines. The game never calls ElevenLabs at runtime and does not expose an API key. The 12 selected clips cost 866 credits; total billing was 1,435 credits including one rejected first take.
 
 ## Story Mode
 
