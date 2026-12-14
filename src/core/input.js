@@ -40,7 +40,7 @@ export function makeInput(canvas, opts = {}) {
   const virt = { keys: new Set(), buttons: new Set(), dx: 0, dy: 0, wheel: 0 };
   const mouse = { dx: 0, dy: 0, wheel: 0, locked: false };   // wheel: notches this frame, + = scrolled down
   const pad = { connected: false, id: '', lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, lmag: 0, rmag: 0, phone: false, wheel: null };
-  const remote = { at: -1e9, lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, wheel: null, held: new Set(), taps: new Map(), look: [], lookAt: -1e9, lookGap: 17, used: false };
+  const remote = { at: -1e9, lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, wheel: null, held: new Set(), taps: new Map(), look: [], lookAt: -1e9, lookGap: 17, used: false, kind: 'phone' };
   const padHeld = new Set(), padPrev = new Set(), padHitSet = new Set();
   const lookScale = Number.isFinite(+opts.padLook) && +opts.padLook > 0 ? +opts.padLook : 1;
   // (?phonespread=2 pays the phone's swipes out over two packet intervals, 0 pays each packet out in its own frame)
@@ -106,7 +106,7 @@ export function makeInput(canvas, opts = {}) {
         accX += sx; accY += sy; q.x -= sx; q.y -= sy; touched = true;
         if (!q.x && !q.y) remote.look.splice(i, 1);
       }
-      if (touched) source = 'phone';
+      if (touched) source = remote.kind || 'phone';
     }
     if (pad.lmag > 0.5) padHeld.add('LStick');
     if (pad.rmag > 0.5) padHeld.add('RStick');
@@ -125,7 +125,7 @@ export function makeInput(canvas, opts = {}) {
     get usingPhone() { return source === 'phone'; },
     // The phone's side of the input (src/phone/link.js calls these as packets arrive).
     remote: {
-      set(s) { remote.at = performance.now(); remote.used = true; remote.lx = +s.lx || 0; remote.ly = +s.ly || 0; remote.rx = +s.rx || 0; remote.ry = +s.ry || 0; remote.lt = +s.lt || 0; remote.rt = +s.rt || 0; remote.wheel = typeof s.wheel === 'number' ? Math.max(-1, Math.min(1, s.wheel)) : null; remote.held.clear(); for (const b of s.held || []) remote.held.add(b); },
+      set(s, kind = 'phone') { remote.kind = kind; remote.at = performance.now(); remote.used = true; remote.lx = +s.lx || 0; remote.ly = +s.ly || 0; remote.rx = +s.rx || 0; remote.ry = +s.ry || 0; remote.lt = +s.lt || 0; remote.rt = +s.rt || 0; remote.wheel = typeof s.wheel === 'number' ? Math.max(-1, Math.min(1, s.wheel)) : null; remote.held.clear(); for (const b of s.held || []) remote.held.add(b); },
       press(name) { remote.taps.set(name, (remote.taps.get(name) || 0) + 1); },
       look(dx, dy) {
         // the time since the last swipe packet, averaged, is how long this one is spread over
@@ -134,7 +134,7 @@ export function makeInput(canvas, opts = {}) {
         const T = Math.max(8, Math.min(50, remote.lookGap)) * lookSpread / 1000;
         remote.look.push(T > 0 ? { x: dx, y: dy, vx: dx / T, vy: dy / T } : { x: dx, y: dy, vx: dx * 1e6, vy: dy * 1e6 });
       },
-      key(code) { pressed.add(code); source = 'phone'; },
+      key(code, kind = 'phone') { pressed.add(code); source = kind; },
       drop() { remote.at = -1e9; },
       get live() { return performance.now() - remote.at < REMOTE.STALE; },
     },
