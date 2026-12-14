@@ -173,6 +173,7 @@ export function makeMultiplayer(G, world) {
     char.setMotion?.({ speed: 0, strafe: 0, aiming: false, pitch: 0 });
     char.setState?.('normal');
     const carGroup = createRemoteCar();
+    carGroup.visible = false;
     G.scene.add(carGroup);
     const remote = {
       id: player.id, name: player.name, characterId: preset.id, char, carGroup,
@@ -303,13 +304,22 @@ export function makeMultiplayer(G, world) {
     setStatus('You left the multiplayer room.');
   }
 
+  function currentPlayerDetails() {
+    const player = world.player, vehicle = player.vehicle;
+    return {
+      name: nameInput.value,
+      characterId: characterInput.value,
+      x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw,
+      mode: player.mode,
+      vehicleType: vehicle?.type || 'sedan',
+      vehicleColor: vehicle?.colorIndex ?? 2,
+    };
+  }
   function hostRoom() {
-    const details = { name: nameInput.value, characterId: characterInput.value };
-    connect('room:create', details);
+    connect('room:create', currentPlayerDetails());
   }
   function joinRoom() {
-    const details = { name: nameInput.value, characterId: characterInput.value, code: codeInput.value.trim().toUpperCase() };
-    connect('room:join', details);
+    connect('room:join', { ...currentPlayerDetails(), code: codeInput.value.trim().toUpperCase() });
   }
 
   $('.launch').addEventListener('click', () => { root.classList.add('open'); document.exitPointerLock?.(); });
