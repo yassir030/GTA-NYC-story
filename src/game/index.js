@@ -147,13 +147,13 @@ export async function create(G) {
     start: begin,
     update(dt) {
       // Modal conversations and shop screens pause gameplay timers without opening the pause menu.
-      const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame;
+      const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame || world.story.blocksGame;
       world.shop.update(dt);
       world.npcs.update(dt);
       world.wardrobe.update(dt);
       world.activities.update(dt);
       world.multiplayer.update(dt);
-      if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame) return;
+      if (modalWasOpen || world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame || world.story.blocksGame) return;
       // paused (Escape, or the mouse let go): nothing in the game moves or counts down; the screen is pause.js's
       if (world.pause.update()) return;
       world.sideJobs.update(dt);

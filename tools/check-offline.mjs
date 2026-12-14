@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { makeEconomy } from '../src/game/economy.js';
 import { createPatrolRoute } from '../src/game/npc-system.js';
 import { createSidewalkRoute } from '../src/game/side-jobs.js';
+import { evaluateStoryEnding } from '../src/game/story-mode.js';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const missionBoard = read('src/game/mission-board.js');
@@ -130,6 +131,16 @@ assert.match(saveState, /world\.shop\?\.restore/);
 assert.match(game, /world\.shop\.constrainInterior/);
 assert.match(missionBoard, /reward: success \? old\.contract\.reward : 0/);
 assert.match(story, /reward: old\.reward/);
+assert.match(story, /showChoices/);
+assert.match(story, /introFor/);
+assert.match(story, /decisions/);
+assert.match(game, /world\.story\.blocksGame/);
+const communityEnding = evaluateStoryEnding({ 12: 'public-review', 15: 'residents-first', 18: 'local-shops' });
+assert.equal(communityEnding.id, 'community-led');
+const partnershipEnding = evaluateStoryEnding({ 12: 'private-dialogue', 15: 'joint-plan', 18: 'citywide-event' });
+assert.equal(partnershipEnding.id, 'shared-partnership');
+const balancedEnding = evaluateStoryEnding({ 12: 'public-review', 15: 'joint-plan', 18: 'citywide-event' });
+assert.equal(balancedEnding.id, 'balanced-agreement');
 
 const handlers = new Map();
 const fakeEvents = { on(name, fn) { handlers.set(name, fn); } };

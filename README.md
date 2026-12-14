@@ -83,7 +83,7 @@ The game can play pre-generated local dialogue clips from `public/audio/dialogue
 
 ## Story Mode
 
-Open **STORY MODE** to play the 20-quest, five-chapter solo campaign: *A City of Favors*, *Loose Ends*, *The Northstar Plan*, *A Different Deal* and *Times Square Together*. Meet recurring characters, follow a connected neighborhood story, complete multi-stop routes, and unlock each next quest. Story progress, earned rewards and active quest checkpoints are saved locally on this device; no account or online service is used. The existing 12 solo contracts remain available separately from **MISSIONS**.
+Open **STORY MODE** to play the 20-quest, five-chapter solo campaign: *A City of Favors*, *Loose Ends*, *The Northstar Plan*, *A Different Deal* and *Times Square Together*. Meet recurring characters, follow a connected neighborhood story, complete multi-stop routes, and unlock each next quest. Story progress, earned rewards, active quest checkpoints and three major decisions are saved locally on this device. Your choices change later conversations and determine one of three campaign endings: a community-led future, a shared partnership or a balanced agreement. The existing 12 solo contracts remain available separately from **MISSIONS**.
 
 ## Solo missions
 
