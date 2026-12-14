@@ -76,7 +76,7 @@ export function makeWardrobe(G, world) {
   const style = document.createElement('style');
   style.textContent = `
     #ts-wardrobe{position:fixed;inset:0;z-index:132;font-family:Arial,sans-serif;color:#f4f8fc;pointer-events:none}
-    #ts-wardrobe .launch{position:fixed;right:14px;top:50px;pointer-events:auto;background:rgba(7,20,28,.9);border:1px solid #83d5ff;color:#b9e8ff;padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.12em;cursor:pointer}
+    #ts-wardrobe .launch{position:fixed;right:14px;top:158px;pointer-events:auto;background:rgba(7,20,28,.9);border:1px solid #83d5ff;color:#b9e8ff;padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.12em;cursor:pointer}
     #ts-wardrobe .launch span{opacity:.6}
     #ts-wardrobe .shade{position:absolute;inset:0;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px);pointer-events:auto}
     #ts-wardrobe.open .shade{display:grid}
@@ -108,7 +108,7 @@ export function makeWardrobe(G, world) {
         if (G.input.pressed('Escape')) api.close();
         return;
       }
-      $('.launch').style.display = world.mission?.phase === 'title' ? 'none' : '';
+      $('.launch').style.display = world.mission?.phase === 'title' || world.player.mode !== 'foot' ? 'none' : '';
       if (world.player.mode === 'foot' && G.input.pressed('KeyC')) api.open();
     },
     serialize() { return { equipped: { ...equipped } }; },
