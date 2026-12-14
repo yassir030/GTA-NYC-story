@@ -83,6 +83,7 @@ export function makeNpcSystem(G, world) {
   let activeLines = [];
   const $ = (selector) => root.querySelector(selector);
   const close = () => {
+    world.dialogueAudio?.stop?.();
     root.classList.remove('open');
     active = null;
     activeLines = [];
@@ -93,6 +94,7 @@ export function makeNpcSystem(G, world) {
     $('.name').textContent = active.name;
     $('.role').textContent = active.role;
     $('.line').textContent = activeLines[lineIndex] || '';
+    world.dialogueAudio?.play?.(active.id + '-' + (lineIndex + 1));
     $('.next').textContent = lineIndex >= activeLines.length - 1 ? 'FINISH' : 'CONTINUE';
   }
   function begin(contact) {
