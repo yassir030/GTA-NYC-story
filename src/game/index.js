@@ -22,6 +22,7 @@ import { makeActivities } from './activities.js';
 import { makeDialogueAudio } from './dialogue-audio.js';
 import { makeMultiplayer } from './multiplayer.js';
 import { makeSideJobs } from './side-jobs.js';
+import { makeTouchControls } from './touch-controls.js';
 import { hit } from './bindings.js';
 import { makePlaceholderVehicles, makePlaceholderCharacters } from './placeholders.js';
 import { mission as freeRoam } from '../data/missions/free_roam.js';
@@ -88,6 +89,7 @@ export async function create(G) {
   world.story = makeStoryMode(G, world);
   world.sideJobs = makeSideJobs(G, world);
   world.save = makeSaveState(G, world);
+  world.touchControls = makeTouchControls(G, world);
   const { player, wanted, mission, police, peds, hud } = world;
 
   // ---- audio wiring ------------------------------------------------------------------------
@@ -146,6 +148,7 @@ export async function create(G) {
     world,
     start: begin,
     update(dt) {
+      world.touchControls.update();
       // Modal conversations and shop screens pause gameplay timers without opening the pause menu.
       const modalWasOpen = world.shop.isOpen || world.npcs.blocksGame || world.wardrobe.blocksGame || world.activities.blocksGame || world.multiplayer.blocksGame || world.story.blocksGame;
       world.shop.update(dt);
@@ -212,7 +215,7 @@ export async function create(G) {
         missions: world.missions.debugState(), story: world.story.debugState(),
         economy: world.economy.debugState(), contacts: world.npcs.debugState(), shopOpen: world.shop.isOpen, shop: world.shop.debugState(),
         wardrobe: world.wardrobe.debugState(), activities: world.activities.debugState(), sideJobs: world.sideJobs.debugState(),
-        multiplayer: world.multiplayer.debugState(),
+        multiplayer: world.multiplayer.debugState(), touchControls: world.touchControls.debugState(),
         placeholders: { vehicles: !!G.vehicles.isPlaceholder, characters: !!G.characters.isPlaceholder },
       };
     },
