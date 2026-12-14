@@ -10,6 +10,7 @@ export const BINDINGS = [
   { id: 'sprint', group: 'On foot', keys: ['ShiftLeft', 'ShiftRight'], pad: ['A'], hold: true, label: 'Sprint (hold), jog (tap)', where: 'player.js' },
   { id: 'jump', group: 'On foot', keys: ['Space'], pad: ['X'], label: 'Jump (a hop standing, a leap on the move)', where: 'player.js' },
   { id: 'enter', group: 'On foot', keys: ['KeyF'], pad: ['Y'], label: 'Get in a car, by the door', where: 'player.js' },
+  { id: 'interact', group: 'On foot', keys: ['KeyE'], label: 'Talk to people or enter a shop', where: 'npc-system.js / shop.js' },
   { id: 'throttle', group: 'In a car', keys: ['KeyW'], pad: ['RT'], label: 'Accelerate', where: 'player.js' },
   { id: 'brake', group: 'In a car', keys: ['KeyS'], pad: ['LT'], label: 'Brake, then reverse', where: 'player.js' },
   { id: 'steer', group: 'In a car', keys: ['KeyA', 'KeyD'], pad: ['LStick'], label: 'Steer (on a phone: tilt it like a wheel)', where: 'player.js' },
