@@ -36,6 +36,8 @@ Double-click `start-local.bat`. It installs dependencies only if they are missin
 | Space | Jump | Handbrake |
 | F | Get in / out | |
 | E | Talk to a city contact / enter the store | |
+| C | Open wardrobe | |
+| M | Open city activities | |
 | Mouse | Look, left click to fire, right click to aim | Look around |
 | R | Reload | |
 | Q (hold) | Weapon wheel | |
@@ -59,9 +61,13 @@ The first time, your phone may show a certificate warning because the local cont
 
 ## City contacts and store
 
-Walk up to a named contact and press **E** to talk. The first contacts are Maya, Elliot, Dante and Lena. Visit the Times Square storefront and press **E** to open the store. Purchases, wallet balance and conversations are included in the local save.
+Walk up to a named contact and press **E** to talk. The first contacts are Maya, Elliot, Dante and Lena. Visit the Times Square storefront and press **E** to open the store. Purchases, wallet balance and conversations are included in the local save. Press **C** to equip owned clothing and accessories; equipped items are saved with your progress.
 
-Complete story missions and solo contracts to receive wallet rewards. The store currently sells clothing and accessories; the next customization step will connect owned items to the player appearance.
+Complete story missions and solo contracts to receive wallet rewards. Press **M** or choose **ACTIVITIES** to start a Photo Walk, Courier Loop or City Explorer challenge. Activities can be replayed for extra cash.
+
+## Character voices
+
+The game can play pre-generated local dialogue clips from `public/audio/dialogue/manifest.json`. Playback is ready, but the manifest is currently empty: no ElevenLabs audio has been generated or added yet. The game does not call ElevenLabs at runtime or expose an API key.
 
 ## Story Mode
 
