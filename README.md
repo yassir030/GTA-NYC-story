@@ -1,124 +1,298 @@
 # GTA Times Square
 
-An offline-first open-world 3D game set in Times Square, New York. Play solo locally or use the optional online room relay to meet friends.
+An offline-first, browser-based 3D city game set in Times Square, New York. Explore the city on foot or by car, meet local characters, complete activities and missions, and follow a branching solo story. An optional Socket.IO relay lets up to eight players meet in online rooms.
 
 ![Driving down 42nd Street](screenshots/driving.jpg)
 ![Times Square at night](screenshots/times-square-night.jpg)
 ![42nd Street at sunset](screenshots/42nd-street-sunset.jpg)
 
-## Run locally
+## Contents
 
-**Requirements:** Node.js 22.12 or later and pnpm.
+- [Features](#features)
+- [Requirements](#requirements)
+- [Run the game locally](#run-the-game-locally)
+- [Controls](#controls)
+- [Touchscreen play](#touchscreen-play)
+- [Phone controller](#use-your-phone-as-a-local-controller)
+- [Online multiplayer](#online-multiplayer)
+- [City contacts and side jobs](#city-contacts-and-side-jobs)
+- [Store, wallet and wardrobe](#store-wallet-and-wardrobe)
+- [Activities and solo missions](#activities-and-solo-missions)
+- [Story Mode](#story-mode)
+- [Character voices](#character-voices)
+- [Save data and checkpoints](#save-data-and-checkpoints)
+- [Tests and build](#tests-and-build)
+- [Offline behaviour and limitations](#offline-behaviour-and-limitations)
+- [Credits and licence](#credits-and-licence)
 
-1. Download this repository as a ZIP and extract it, or clone it with Git.
-2. Open a terminal in the extracted project folder.
-3. Run:
+## Features
+
+- 3D Times Square-inspired city environment with streets, buildings, traffic and pedestrians.
+- Explore on foot or drive vehicles.
+- Keyboard, supported gamepad and touchscreen controls.
+- First- and third-person camera modes.
+- Four named city contacts: Maya, Elliot, Dante and Lena. They have individual patrol routes, conversations and saved trust progress.
+- Four character-specific side jobs.
+- Three replayable city activities: Photo Walk, Courier Loop and City Explorer.
+- Twelve solo contracts and a 20-quest story campaign across five chapters.
+- Branching story decisions and three possible endings.
+- In-game store, wallet, purchases, clothing and wardrobe.
+- Local save data and checkpoint history.
+- Twelve locally stored NPC voice clips.
+- Optional online rooms for up to eight players through a separately hosted relay.
+
+## Requirements
+
+- Node.js **22.12 or later**.
+- pnpm.
+- A modern browser with WebGL support. Touchscreen play also requires a browser that supports the relevant touch and pointer input APIs.
+
+The first dependency installation requires an internet connection. Once dependencies are installed and the project is built/served locally, solo gameplay uses the local project files.
+
+## Run the game locally
+
+Clone the repository or download and extract its ZIP archive. Open a terminal in the project directory and run:
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-4. Open the local address printed by Vite, usually http://localhost:5173.
+Open the local URL printed by Vite, usually:
 
-The first `pnpm install` needs an internet connection to download the project dependencies. After that, solo gameplay runs locally from your computer. Online rooms are optional and use the separate relay described below.
+```text
+http://localhost:5173
+```
+
+Keep the terminal running while you play.
 
 ### Windows quick start
 
-Double-click `start-local.bat`. It installs dependencies only if they are missing, then starts the local game server.
+You can also double-click `start-local.bat`. The script installs dependencies if needed and starts the local game server.
 
 ## Controls
 
-| Key | On foot | In a car |
+| Key / input | On foot | In a car |
 |---|---|---|
-| W A S D | Walk | Accelerate, brake and steer |
-| Shift | Sprint | |
+| W / A / S / D | Move | Accelerate, brake and steer |
+| Shift | Sprint | — |
 | Space | Jump | Handbrake |
-| F | Get in / out | |
-| E | Talk to a city contact / enter the store | |
-| C | Open wardrobe | |
-| M | Open city activities | |
-| Mouse | Look, left click to fire, right click to aim | Look around |
-| R | Reload | |
-| Q (hold) | Weapon wheel | |
-| 1–8 | Select equipment | |
-| V | First / third person | |
-| T / Y | Time of day / rain | |
-| Esc | Pause, map, settings and controls | |
+| F | Enter / exit vehicle | Enter / exit vehicle |
+| E | Talk to a contact / interact with the store | — |
+| C | Open wardrobe | — |
+| M | Open city activities | — |
+| Mouse | Look; left click to fire; right click to aim | Look around |
+| R | Reload | — |
+| Hold Q | Open equipment wheel | — |
+| 1–8 | Select equipment | — |
+| V | Switch first-/third-person view | Switch view |
+| T / Y | Change time of day / toggle rain | Change time of day / toggle rain |
+| Esc | Pause, map, settings and controls | Pause, map, settings and controls |
 
-A standard USB/Bluetooth gamepad can also connect directly to your computer. Connect it before opening the game; supported browsers read it through the Gamepad API.
+A compatible USB or Bluetooth gamepad can be used through the browser Gamepad API. Connect it before opening the game.
 
-## Play directly on a touchscreen
+## Touchscreen play
 
-On an iPhone or other touchscreen device, open the game itself in the browser. The mobile controls appear after you start playing: use the left joystick to move or steer, drag the right side to look around, and use the on-screen action buttons for jumping, sprinting, interacting, weapons and driving. Landscape orientation is recommended for the full view. Touch devices default to the lightweight graphics profile to reduce GPU and memory use; add `?q=medium` or `?q=high` to the URL to opt into higher quality, or `?pr=1` to pin the render pixel ratio.
+Open the game in the browser on an iPhone or another touchscreen device. The mobile controls appear when gameplay starts:
+
+- Use the left virtual joystick to move or steer.
+- Drag on the right side of the screen to look around.
+- Use the on-screen action buttons for movement, interaction and vehicle/game actions.
+
+Landscape orientation is recommended. Touch devices use the lightweight graphics profile by default to reduce GPU and memory use. You can opt into a higher quality profile by adding `?q=medium` or `?q=high` to the game URL. The optional `?pr=1` parameter pins the render pixel ratio.
 
 ## Use your phone as a local controller
 
-The separate phone controller is optional. It connects directly to the local development server over your home Wi-Fi; it does not use an online game service.
+The separate phone controller is optional. It pairs with the game running on your computer over the same Wi-Fi network; it is not an online multiplayer service.
 
 1. Start the game with `pnpm dev`.
-2. Make sure your phone and computer are on the same Wi-Fi network.
-3. In the game, press **K** or choose **Phone controller** in the pause menu.
-4. Scan the QR code with your phone and open the local controller page.
+2. Connect your phone and computer to the same Wi-Fi network.
+3. In the game, press **K** or select **Phone controller** in the pause menu.
+4. Scan the displayed QR code with your phone and open the local controller page.
+5. Keep the computer's terminal and game server running while using the controller.
 
-The first time, your phone may show a certificate warning because the local controller uses a self-signed HTTPS certificate. The tilt controls need this secure local page. Keep the terminal running while you use the phone controller.
+The local controller uses a self-signed HTTPS certificate. Your phone's browser may display a certificate warning when opening the pairing page. Tilt controls require the secure local page.
 
 ## Online multiplayer
 
-Open **MULTIPLAYER** in the game to host a room or join a friend with a six-character code. Rooms support up to eight players and synchronize character positions, movement and whether a player is travelling by car. The game uses stylised versions of the existing character presets: Michael, Franklin, Trevor, Jason and Lucia.
+The game includes an optional room-based multiplayer client and a separate Node.js relay server. Multiplayer is **not hosted publicly by this repository**; you or a hosting provider must run the relay.
 
-The multiplayer relay is a separate Node.js server. To run it on the same computer, start a second terminal in the project folder and run:
+### Create or join a room
+
+1. Open the game and choose **MULTIPLAYER**.
+2. Enter a display name and select a character.
+3. The host chooses **HOST ROOM**. The relay returns a six-character room code.
+4. Other players enter the same relay server address and room code, then choose **JOIN ROOM**.
+5. Rooms support up to **eight players**.
+
+The current relay synchronizes player presence and movement state, including position, orientation, selected character and whether a player is on foot or in a vehicle. Remote vehicles are represented by a lightweight proxy model.
+
+The character presets include Michael, Franklin, Trevor, Jason and Lucia, alongside the generic online character option.
+
+### Start the relay locally
+
+Open a second terminal in the repository root and run:
 
 ```bash
+pnpm install
 pnpm multiplayer:server
 ```
 
-The relay listens on port **3100** by default. In the game's Multiplayer panel, use `http://localhost:3100` on the same computer. For a friend on the same Wi-Fi, use your computer's LAN address, such as `http://192.168.x.x:3100`. For friends over the internet, host the relay on a public server with HTTPS and enter that HTTPS address in the panel. Set `PORT` and optionally `GAME_ORIGINS` in the server environment when hosting it. The standalone relay exposes `/health` for status checks. Solo mode does not need the relay. The included `server/Dockerfile` can be used to run the relay in a container.
+The relay listens on port **3100** by default. Check its health endpoint:
 
-## City contacts and store
+```text
+http://localhost:3100/health
+```
 
-Maya, Elliot, Dante and Lena move around nearby sidewalks, pause at spots along their own small routes and turn toward you when you approach. Walk up to a contact and press **E** to talk. Repeated conversations build a saved trust score and unlock later dialogue. After your first completed conversation with each contact, you can accept their personal side job: Maya’s neighbourhood check-in, Elliot’s photo archive, Dante’s garage parts run or Lena’s records delivery. Follow the radar markers, finish before the timer expires and earn extra wallet cash. Side job progress is saved locally. Visit the NVIDIA storefront in Times Square and press **E** to enter the 3D shop. Walk to the checkout counter and press **E** to browse; return to the entrance and press **E** to leave. The shop interior, wallet balance, purchases and conversations are saved locally. Press **C** to equip owned clothing and accessories; equipped items are saved with your progress.
+In the game's Multiplayer panel:
 
-Complete story missions and solo contracts to receive wallet rewards. Press **M** or choose **ACTIVITIES** to start a Photo Walk, Courier Loop or City Explorer challenge. Activities can be replayed for extra cash.
+- Same computer: use `http://localhost:3100`.
+- Another device on the same Wi-Fi: use the computer's LAN address, for example `http://192.168.1.20:3100`.
+- Players joining over the internet: deploy the relay on a public server and use its HTTPS address.
 
-## Character voices
+If the game is served over HTTPS, the relay must also be reachable over HTTPS; browsers block insecure mixed-content connections. Configure `PORT` to change the listening port. Set `GAME_ORIGINS` to a comma-separated list of allowed game-site origins when deploying with a restricted CORS allowlist. The default relay configuration allows all origins, so configure this deliberately for a public deployment.
 
-All twelve pre-generated English NPC voice clips are included in `public/audio/dialogue/` and registered in `public/audio/dialogue/manifest.json`. Maya, Elliot, Dante and Lena each have three matching conversation clips. Dialogue playback is local and works without an ElevenLabs API key or a runtime network request. Run `pnpm test:dialogue` to verify every clip and its matching in-game text.
+### Run the relay with Docker
 
+From the repository root:
+
+```bash
+docker build -f server/Dockerfile -t gta-times-square-relay .
+docker run --rm -p 3100:3100 -e PORT=3100 gta-times-square-relay
+```
+
+For internet access, place the container behind an HTTPS reverse proxy or use a hosting platform that terminates TLS.
+
+### Multiplayer scope
+
+The relay handles temporary rooms and player-state updates. It does not currently provide shared mission progress, shared NPC interactions, shared wallets or inventories, voice chat, player accounts or persistent online profiles. Room data is kept in server memory and is removed when the last player leaves. Treat room codes as invitations and do not post them publicly.
+
+For more deployment details, see [server/README.md](server/README.md).
+
+## City contacts and side jobs
+
+Meet four named contacts around the city:
+
+- **Maya** — neighbourhood connections and a neighbourhood check-in.
+- **Elliot** — street photography and a photo archive task.
+- **Dante** — a local workshop and a garage parts run.
+- **Lena** — shop records and a records delivery task.
+
+Walk close to a contact while on foot and press **E** to talk. Contacts have individual patrol routes and multiple conversation lines. Conversations increase a locally saved trust score. After the first conversation with each contact, their personal side job can become available.
+
+Side jobs use marked routes and timed objectives. Complete them to earn wallet cash. Side-job progress is saved locally.
+
+## Store, wallet and wardrobe
+
+Visit the NVIDIA storefront in Times Square and press **E** at the entrance to enter. Walk to the checkout counter and press **E** to browse the store; return to the entrance and press **E** to leave.
+
+Purchases use the in-game wallet. Owned clothing and accessories can be equipped from the wardrobe with **C**. Wallet balance, purchases and equipped items are included in local save data.
+
+## Activities and solo missions
+
+### City activities
+
+Press **M** or choose **ACTIVITIES** to access three replayable activities:
+
+- Photo Walk
+- Courier Loop
+- City Explorer
+
+Complete activity objectives to earn additional wallet cash.
+
+### Solo contracts
+
+Open **MISSIONS** to access twelve solo contracts:
+
+1. Midnight Courier
+2. VIP Pickup
+3. City Sprint
+4. Broadway Rally
+5. Pedestrian Dash
+6. Uptown Express
+7. Subway Dash
+8. Skyline Tour
+9. Cross-Town Courier
+10. Park Loop
+11. Night Shift
+12. Times Square Grand Tour
+
+Follow the amber marker and radar. Longer routes use multiple checkpoints. Some contracts require a vehicle; others are completed on foot. Finish before the countdown expires to receive the contract reward. Active route checkpoints and local progress are saved.
 
 ## Story Mode
 
-Open **STORY MODE** to play the 20-quest, five-chapter solo campaign: *A City of Favors*, *Loose Ends*, *The Northstar Plan*, *A Different Deal* and *Times Square Together*. Meet recurring characters, follow a connected neighborhood story, complete multi-stop routes, and unlock each next quest. Story progress, earned rewards, active quest checkpoints and three major decisions are saved locally on this device. Your choices change later conversations and determine one of three campaign endings: a community-led future, a shared partnership or a balanced agreement. The existing 12 solo contracts remain available separately from **MISSIONS**.
+Choose **STORY MODE** to play the 20-quest solo campaign, divided into five chapters:
 
-## Solo missions
+1. *A City of Favors*
+2. *Loose Ends*
+3. *The Northstar Plan*
+4. *A Different Deal*
+5. *Times Square Together*
 
-Open **MISSIONS** in the game. There are 12 solo contracts:
+Meet recurring characters, complete connected objectives and make three major story decisions. Choices affect later conversations and contribute to one of three endings:
 
-- Midnight Courier
-- VIP Pickup
-- City Sprint
-- Broadway Rally
-- Pedestrian Dash
-- Uptown Express
-- Subway Dash
-- Skyline Tour
-- Cross-Town Courier
-- Park Loop
-- Night Shift
-- Times Square Grand Tour
+- Community-led future
+- Shared partnership
+- Balanced agreement
 
-Follow the amber marker and radar. Longer routes have multiple checkpoints. Some missions require a car; others must be completed on foot. Complete the route before the countdown expires to earn cash for your wallet. Solo contract progress, active route checkpoints and rewards are saved locally and restored when you reopen the game.
+Story progress, earned rewards, active quest checkpoints and decisions are stored locally on the device/browser.
 
-## Save system and checkpoints\n\nThe **SAVE / CHECKPOINTS** panel automatically saves your current position every few seconds and when the game is closed. It keeps a short history of previous locations, lets you restore an earlier checkpoint, and saves story progress, active mission routes, checkpoint number, remaining time and earned rewards on this device. A restored car location loads you back on foot at the same saved spot. Browser storage is local to that browser/app installation; clearing site data or uninstalling the app can remove these saves.\n\n## Offline notes
+## Character voices
 
-- Gameplay, the city, missions, graphics and audio are served from local project files.
-- Solo play remains available offline. Online rooms use the optional, separately hosted multiplayer relay.
-- GitHub Actions only runs the build and offline checks. It does not publish or host the game.
-- The optional phone controller uses your local Wi-Fi only.
-- Browser support and locally installed dependencies are required; the browser is not expected to fetch game code from the internet.
+The project includes twelve pre-generated English NPC voice clips:
+
+- Maya: three clips.
+- Elliot: three clips.
+- Dante: three clips.
+- Lena: three clips.
+
+The MP3 files are stored in `public/audio/dialogue/` and registered in `public/audio/dialogue/manifest.json`. The game plays these local files; it does not need an ElevenLabs API key or make a runtime request to ElevenLabs. The dialogue test checks that all twelve files exist, are non-empty, match the manifest and correspond to the text in the NPC system.
+
+Run:
+
+```bash
+pnpm test:dialogue
+```
+
+## Save data and checkpoints
+
+The **SAVE / CHECKPOINTS** system stores progress in the browser's local storage. It periodically saves the player's location and keeps a limited history of previous checkpoints. The saved game data includes supported story progress, active mission/route state, rewards, wallet, purchases, wardrobe, activities, NPC conversations and side-job progress.
+
+Restoring a saved vehicle location returns the player on foot at that saved location. Saves belong to the browser and device where they were created; they are not synchronized between devices or through the multiplayer relay. Clearing browser/site data or uninstalling the browser/app can remove local saves.
+
+## Tests and build
+
+Install dependencies first:
+
+```bash
+pnpm install
+```
+
+Run the available checks:
+
+```bash
+pnpm test:offline
+pnpm test:multiplayer
+pnpm test:dialogue
+pnpm build
+```
+
+The checks cover offline/game-system assumptions, solo mission and story logic, local save/economy behaviour, NPC routes, touchscreen detection, multiplayer relay validation and health endpoint, plus the twelve NPC audio files and dialogue text. The production build is generated by Vite.
+
+GitHub Actions runs the repository's verification workflow on the configured events. A successful CI run verifies the automated checks and build; it does not mean the game has been deployed or that every device/browser has been manually tested.
+
+## Offline behaviour and limitations
+
+- Solo gameplay, the city assets and NPC dialogue audio are served from local project files.
+- The initial dependency installation requires internet access.
+- Solo play does not require the multiplayer relay.
+- Online rooms require a separately running relay and a network connection.
+- The phone controller is a local Wi-Fi feature, separate from online multiplayer.
+- Local save data stays in the current browser/device and is not cloud-synchronized.
+- Automated checks do not replace manual playtesting on every target device and browser.
 
 ## Credits and licence
 
-The code is released under the [MIT licence](LICENSE). The MIT licence does not cover the assets. Each asset keeps its own licence, listed in [CREDITS.md](CREDITS.md). The title artwork and Port Authority textures are not licensed for reuse.
+The code is released under the [MIT licence](LICENSE). The MIT licence does **not** automatically cover art, models, textures, audio or other assets. Asset credits and individual licence details are listed in [CREDITS.md](CREDITS.md). The title artwork and Port Authority textures are not licensed for reuse.
 
-This is a fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto is their trademark.
+This is an independent fan project and is not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive. Grand Theft Auto is a trademark of its respective owner.
