@@ -1,4 +1,17 @@
 {
   "version": 1,
-  "clips": {}
+  "clips": {
+    "maya-1": "/audio/dialogue/maya-1.mp3",
+    "maya-2": "/audio/dialogue/maya-2.mp3",
+    "maya-3": "/audio/dialogue/maya-3.mp3",
+    "elliot-1": "/audio/dialogue/elliot-1.mp3",
+    "elliot-2": "/audio/dialogue/elliot-2.mp3",
+    "elliot-3": "/audio/dialogue/elliot-3.mp3",
+    "dante-1": "/audio/dialogue/dante-1.mp3",
+    "dante-2": "/audio/dialogue/dante-2.mp3",
+    "dante-3": "/audio/dialogue/dante-3.mp3",
+    "lena-1": "/audio/dialogue/lena-1.mp3",
+    "lena-2": "/audio/dialogue/lena-2.mp3",
+    "lena-3": "/audio/dialogue/lena-3.mp3"
+  }
 }
