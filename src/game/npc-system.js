@@ -4,36 +4,36 @@ const CONTACTS = [
     id: 'maya', name: 'Maya', role: 'Neighbourhood organiser', variant: 11,
     placement: 'storeNorth',
     conversations: [
-      ['Hey, you must be the new face around here. Times Square looks busy, but the people who work here know each other.', 'I help the local shops share information and keep the neighbourhood connected.', 'Have a look around, meet people and remember: the city is more than its billboards.'],
-      ['Good to see you again. There are plenty of people in this city who could use a reliable helper.', 'Keep exploring. I will let you know when the neighbourhood needs you.'],
-      ['You have become a familiar face around here. People notice when someone takes time to help.', 'I am putting together more neighbourhood projects. Keep your eyes open for the next one.'],
+      ['Hey, you must be the new face around here. Times Square looks busy, but the people who work here know each other. I help the local shops share information and keep the neighbourhood connected. Have a look around, meet people and remember: the city is more than its billboards.'],
+      ['Good to see you again. The neighbourhood needs helpers.'],
+      ['You are a familiar face now. More local projects are coming.'],
     ],
   },
   {
     id: 'elliot', name: 'Elliot', role: 'Photographer', variant: 18,
     placement: 'startWest',
     conversations: [
-      ['I take photos of the streets before the light changes. Every block has its own story.', 'The riverfront is worth a visit too. You can get a completely different view of the skyline there.', 'Come back when you have explored a little more.'],
-      ['I am still collecting stories and photos. The city never stays the same for long.'],
-      ['I have started building a little archive of the city. Your visits helped me find some great viewpoints.', 'There is always another story around the next corner.'],
+      ['I photograph the streets. Every block has a story.'],
+      ['The city changes every day. I am still collecting stories.'],
+      ['Your visits helped my photo archive grow. Thanks.'],
     ],
   },
   {
     id: 'dante', name: 'Dante', role: 'Mechanic', variant: 27,
     placement: 'startEast',
     conversations: [
-      ['Welcome to the neighbourhood. I run a small workshop and know these streets better than most.', 'Take care of your car, and do not forget to save your progress before a long trip.', 'When the garage systems arrive, I will have more work for you.'],
-      ['The workshop is here whenever you need a hand with your next city project.'],
-      ['I have been keeping an eye on the traffic and the usual routes. I can help you plan a smoother trip.', 'Drop by again when you want to talk cars.'],
+      ['Welcome. I run a workshop and know these streets.'],
+      ['Stop by whenever you need a hand with your car.'],
+      ['I know the local routes. I can help you plan a smoother trip.'],
     ],
   },
   {
     id: 'lena', name: 'Lena', role: 'Bookkeeper', variant: 34,
     placement: 'storeSouth',
     conversations: [
-      ['I keep records for a few of the independent shops. Good organisation makes a big difference.', 'You can earn money by finishing story missions and solo contracts, then spend it at the store.', 'Keep an eye on your wallet.'],
-      ['Everything is written down and accounted for. That is how I like it.'],
-      ['You have been careful with your purchases. I appreciate that.', 'I am keeping a record of the neighbourhood projects too. It is good to see things moving forward.'],
+      ['I keep records for local shops. Good planning matters.'],
+      ['Everything is recorded and accounted for.'],
+      ['You are careful with purchases. Local projects are moving forward.'],
     ],
   },
 ];

@@ -32,6 +32,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Verify solo and multiplayer systems
-        run: pnpm test:offline && pnpm test:multiplayer
+        run: pnpm test:offline && pnpm test:multiplayer && pnpm test:dialogue
       - name: Build local game
         run: pnpm build
